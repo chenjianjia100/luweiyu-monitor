@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='bootstrap-4.6.2/css/bootstrap.css') }}">
+
+    <link rel="apple-touch-icon" sizes="76x76" href="{{ url_for('static', filename='assets/img/favicon.ico') }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='assets/img/favicon.ico') }}">
+
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"/>
+    <meta content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, shrink-to-fit=no'
+          name='viewport'/>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css?family=Nunito:300,300i,400,600,800" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.3.1/css/all.css"
+          integrity="sha384-mzrmE5qonljUremFsqc01SB46JvROS7bZs3IO2EmfFsd15uHvIt+Y8vEf7N7fWAU" crossorigin="anonymous">
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='assets/css/main.css') }}">
+
+    <!-- Animation CSS -->
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='assets/css/vendor/aos.css') }}">
+
+
+    <!-- my css -->
+
+    <link rel="stylesheet" href="{{ url_for('static',filename='css/global.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static',filename='css/base.css') }}">
+
+    {% block head %}{% endblock %}
+    <title>{% block title %}{% endblock %}</title>
+</head>
+
+<body>
+<nav class="topnav navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/"><i class="fas fa-anchor mr-2"></i><strong>芦苇鱼</strong></a>
+        <button class="navbar-toggler collapsed" type="button" data-toggle="collapse" data-target="#navbarColor02"
+                aria-controls="navbarColor02" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="navbar-collapse collapse" id="navbarColor02" style="">
+            <ul class="navbar-nav mr-auto d-flex align-items-center">
+                {#			<li class="nav-item">#}
+                {#			<a class="nav-link" href="/">首页</a>#}
+                {#			</li>#}
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for("stock_index.thermometer") }}">指数温度计</a>
+                </li>                                               
+
+            </ul>
+            <ul class="navbar-nav ml-4">
+                {% if g.user %}
+                    {% if g.user.is_staff %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="" id="navbarDropdown" role="button"
+                               data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                管理系统 </a>
+                            <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                                <a class="dropdown-item" href="{{ url_for("user.manage_user") }}">用户管理</a>                                
+                                <a class="dropdown-item" href="{{ url_for("stock_index.manage_stock_index") }}">指数管理</a>
+                                <a class="dropdown-item" href="{{ url_for("etf.manage_etf") }}">ETF管理</a>                                
+                                <a class="dropdown-item" href="{{ url_for("llm.manage_llm") }}">模型管理</a>
+                                <a class="dropdown-item" href="{{ url_for("prompt.manage_prompt") }}">提示词管理</a>  
+                                <a class="dropdown-item" href="{{ url_for("industry.manage_industry") }}">行业管理(后续弃用)</a>
+                                <a class="nav-link" href="{{ url_for("industry.thermometer") }}">行业温度计(后续弃用)</a>                           
+                                <a class="dropdown-item" href="{{ url_for("chat.chat_page") }}">AI助手</a>
+                            </div>
+                        </li>
+                        <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="" id="navbar_main_dropdown_1" role="button"
+                           data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">开发文档</a>
+                        <div class="dropdown-menu" aria-labelledby="navbar_1_dropdown_1">
+                            <a class="dropdown-item" href="https://www.bootmb.com/themes/anchor/" target="_blank">UI文档</a>
+                            <a class="dropdown-item" href="https://www.bootmb.com/themes/anchor/" target="_blank">模板样例</a>
+                            <a class="dropdown-item" href="https://v4.bootcss.com/docs/getting-started/introduction/" target="_blank">Bootstrap</a>
+                        </div>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item">
+                        <span class="navbar-text">{{ g.user.username }}</span>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for("auth.logout") }}" class="nav-link">退出登录</a>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('auth.login_page') }}">登录</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('auth.register_page') }}">注册</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+
+<div class="main">
+    {% block main %}{% endblock %}
+</div>
+
+
+<!--------------------------------------
+JAVASCRIPTS
+--------------------------------------->
+
+<script type="text/javascript" src={{ url_for('static',filename='assets/js/vendor/jquery.min.js') }}></script>
+<script type="text/javascript" src={{ url_for('static',filename='assets/js/vendor/popper.min.js') }}></script>
+<script type="text/javascript" src={{ url_for('static',filename='assets/js/vendor/bootstrap.min.js') }}></script>
+<script type="text/javascript" src={{ url_for('static',filename='assets/js/vendor/share.js') }}></script>
+<script type="text/javascript" src={{ url_for('static',filename='assets/js/functions.js') }}></script>
+
+
+{#<script type="text/javascript" src={{ url_for('static',filename='assets/js/vendor/jquery.min.js') }}></script>#}
+{#<script type="text/javascript" src={{ url_for('static',filename='assets/js/vendor/popper.min.js') }}></script>#}
+{#<script type="text/javascript" src={{ url_for('static',filename='assets/js/vendor/bootstrap.min.js') }}></script>#}
+{#<script type="text/javascript" src={{ url_for('static',filename='assets/js/vendor/share.js') }}></script>#}
+{#<script type="text/javascript" src={{ url_for('static',filename='assets/js/functions.js') }}></script>#}
+
+
+<!-- Animation -->
+<script type="text/javascript" src={{ url_for('static',filename='assets/js/vendor/aos.js') }}></script>
+<noscript>
+    <style>
+        *[data-aos] {
+            display: block !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+    </style>
+</noscript>
+<script>
+    AOS.init({
+        duration: 700
+    });
+</script>
+
+<!-- Disable animation on less than 1200px, change value if you like -->
+<script>
+    AOS.init({
+        disable: function () {
+            var maxWidth = 1200;
+            return window.innerWidth < maxWidth;
+        }
+    });
+</script>
+
+<!-- Carousel Height Smooth -->
+<script>
+    $('.carousel').on('slide.bs.carousel', function (event) {
+        var height = $(event.relatedTarget).height();
+        var $innerCarousel = $(event.target).find('.carousel-inner');
+        $innerCarousel.animate({
+            height: height
+        });
+    });
+</script>
+
+<!-- Popovers -->
+<script>
+    $(function () {
+        $('[data-toggle="popover"]').popover()
+    })
+    $('.popover-dismiss').popover({
+        trigger: 'focus'
+    })
+</script>
+
+<!-- Tooltips -->
+<script>
+    $(function () {
+        $('[data-toggle="tooltip"]').tooltip()
+    })
+</script>
+
+{% block scripts %}{% endblock %}
+
+</body>
+
+</html>
+
+
+
+

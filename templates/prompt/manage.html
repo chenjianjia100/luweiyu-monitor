@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}提示词管理{% endblock %}
+
+{% block main %}
+<div class="container-fluid mt-5 pt-5 px-4">
+    
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>提示词管理</h2>
+        <a href="{{ url_for('prompt.add_prompt') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> 添加提示词
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            {% if prompts %}
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>标题</th>
+                        <th>内容预览</th>
+                        <th>备注</th>
+                        <th>创建时间</th>
+                        <th style="min-width: 210px;">操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for prompt in prompts %}
+                    <tr>
+                        <td>{{ prompt.title }}</td>
+                        <td>{{ prompt.content[:100] }}{% if prompt.content|length > 100 %}...{% endif %}</td>
+                        <td>{{ prompt.remark[:50] }}{% if prompt.remark and prompt.remark|length > 50 %}...{% endif %}</td>
+                        <td>{{ prompt.create_time }}</td>
+                        <td style="min-width: 21px;">
+                            <button type="button" class="btn btn-sm btn-success mr-1 copy-btn" data-content="{{ prompt.content }}" title="复制">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                            <a href="{{ url_for('prompt.edit_prompt', prompt_id=prompt.id) }}" class="btn btn-sm btn-warning mr-1" title="编辑">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form method="POST" action="{{ url_for('prompt.delete_prompt', prompt_id=prompt.id) }}" style="display:inline;">
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('确定删除这个提示词吗？')" title="删除">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="text-center py-8">
+                <i class="fas fa-file-alt fa-4x text-gray-400 mb-4"></i>
+                <p>暂无提示词，点击上方按钮添加</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const copyButtons = document.querySelectorAll('.copy-btn');
+    copyButtons.forEach(btn => {
+        btn.addEventListener('click', async function() {
+            const content = this.getAttribute('data-content');
+            try {
+                await navigator.clipboard.writeText(content);
+                const originalText = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-check"></i> 已复制';
+                this.classList.remove('btn-success');
+                this.classList.add('btn-secondary');
+                setTimeout(() => {
+                    this.innerHTML = originalText;
+                    this.classList.remove('btn-secondary');
+                    this.classList.add('btn-success');
+                }, 2000);
+            } catch (err) {
+                alert('复制失败，请手动复制');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

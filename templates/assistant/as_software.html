@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block head %}
+    {#    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/register_login.css') }}">#}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% endblock %}
+
+{% block title %}软件工具{% endblock %}
+
+{% block main %}
+
+
+    <div class="jumbotron jumbotron-lg jumbotron-fluid mb-0 pb-3 position-relative" data-aos="fade-up">
+
+        <div class="container mb-5">
+            <h1>高分辅助软件推荐</h1>
+            <div class="mb-2 justify-content-center ">
+                <div class="w-100">
+                    {% for software in softwares %}
+                        {% if software.category == "辅助软件" and software.is_show == True %}
+                            <div class="card shadow-sm border-0 mb-1" data-aos="fade-up">
+                                <div class="card">
+                                    <div class="card-body py-5">
+                                        <div class="d-flex align-items-start">
+                                            <div class="mr-3">
+                                                <img src="../../static/images/softwares/{{ software.img_path }}"
+                                                     style="width: 60px">
+                                            </div>
+                                            <div class="icon-text">
+                                                <h5 class="card-title"><strong>{{ software.title }}</strong><span
+                                                        class="badge badge-pill badge-secondary ml-3 text-white">{{ software.label }}</span>
+                                                </h5>
+                                                <div class="alert alert-success text-left mb-3"
+                                                     style="border-radius: 10px;">
+                                                    {{ software.content }}
+                                                </div>
+
+                                                <div class="mb-3">
+                                                    <img src="../../static/images/introductions/{{ software.img_path }}"
+{#                                                         style="min-width: 1000px"#}
+                                                    >
+                                                </div>
+                                                {% if g.user %}
+                                                    <h5 class="card-text h6">点击此处获得：
+                                                        <a href="{{ software.link }}"
+                                                           target="_blank">{{ software.link }}</a>
+                                                    </h5>
+                                                {% else %}
+                                                    <a class="nav-link" href="{{ url_for('auth.login_page') }}">登陆后查看软件链接</a>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <div class="container mb-5">
+            <h1>常用软件</h1>
+            <div class="mb-2 justify-content-center">
+                <div class="w-100">
+                    {% for software in softwares %}
+                        {% if software.category == "设计软件" and software.is_show == True %}
+                            <div class="card shadow-sm border-0 mb-1" data-aos="fade-up">
+                                <div class="card-body">
+                                    <h5 class="card-title"><strong>{{ software.title }}</strong><span
+                                            class="badge badge-pill badge-success ml-3">{{ software.label }}</span>
+                                    </h5>
+                                    <p class="card-text text-muted">{{ software.content }}</p>
+                                    {% if g.user %}
+                                        <h5 class="card-text h6">点击此处获得：
+                                            <a href="{{ software.link }}" target="_blank">{{ software.link }}</a>
+                                        </h5>
+                                    {% else %}
+                                        <h5 class="card-text h6">10秒注册，获得软件链接</h5>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <div class="form-group" style="text-align: center;" data-aos="fade-up">
+            <a class="btn btn-secondary btn-round btn-lg" href={{ url_for("qa.qa_public_question") }}>
+                如有需要其他内容，请告诉我...
+            </a>
+            <p class="mt-3">
+                听说把我们的愿望和目标大声地表达出来，宇宙就能够接收到这些信息并帮助我们实现哦~~</p>
+        </div>
+    </div>
+
+
+{% endblock %}

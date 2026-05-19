@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block head %}
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/register_login.css') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% endblock %}
+
+{% block title %}注册{% endblock %}
+
+{% block main %}
+    <!--------------------------------------
+NAVBAR
+--------------------------------------->
+    <nav class="topnav navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+        <div class="container-fluid">
+            <div class="navbar-collapse collapse" id="navbarColor02" style="">
+                <ul class="navbar-nav mr-auto d-flex align-items-center">
+                    <i class="fa fa-angle-double-left fa-1x navbar-text"></i>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">首页</a>
+                    </li>
+
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <!-- End Navbar -->
+
+
+    <!-- Main -->
+    <div class="d-md-flex h-md-100 align-items-center">
+        <div class="col-md-6 p-0 bg-indigo h-md-100">
+            <div class="text-white d-md-flex align-items-center h-100 p-5 text-center justify-content-center">
+                <div class="logoarea pt-5 pb-5">
+                    <h1 class="mb-0 mt-3 display-4"><strong>芦苇鱼</strong></h1>
+                    <h5 class="mb-4 font-weight-light">your helpful assistant <i
+                            class="fab fa-sass fa-2x text-cyan"></i></h5>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 p-0 bg-white h-md-100 loginarea">
+            <div class="d-md-flex align-items-center h-md-100 p-5 justify-content-center">
+                <form class="border rounded p-5 w-75" action="" method="post">
+                    <h3 class="text-center">注册</h3>
+                    {% with messages = get_flashed_messages() %}
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-danger" role="alert">
+                                    <i class="fas fa-bullhorn"></i> {{ message }}
+                                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                        <span aria-hidden="true">×</span>
+                                    </button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+                    <div class="form-group">
+                        <label for="email" class="required"> 邮箱：</label>
+                        <input type="email" id="email" name="email" class="form-control" aria-describedby="emailHelp"
+                               placeholder="请输入邮箱" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="verification_code" class=""> 验证码：</label>
+                        <div class="form-group verification-group">
+                            <input type="text" id="verification_code" name="verification_code" class="form-control">
+                            <button type="button" id="get_verification_code"
+                                    class="btn btn-sm btn-outline-primary float-right mt-sm-2"
+                                    disabled>获取验证码
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="username" class="required"> 用户名：</label>
+                        <input type="text" id="username" name="username" class="form-control"
+                               placeholder="请输入用户名" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password" class="required"> 密码：</label>
+                        <input type="password" id="password" name="password" class="form-control"
+                               placeholder="请输入大于等于6位的密码"
+                               required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password_confirm" class="required"> 确认密码：</label>
+                        <input type="password" id="password_confirm" name="password_confirm" class="form-control"
+                               placeholder="请再次输入密码"
+                               required>
+                    </div>
+                    <button type="submit" class="btn btn-success btn-round btn-block shadow-sm">立即注册</button>
+                    <small class="d-block mt-4 text-center">
+                        <a class="text-gray" href="{{ url_for('auth.login_page') }}">已有账号？直接登陆。</a>
+                    </small>
+                </form>
+            </div>
+        </div>
+
+    </div>
+    <!-- End Main -->
+
+    {#    <form action="" method="post" class="form">#}
+    {#        <br>#}
+    {#        <h2>用户注册</h2>#}
+    {#        <br><br>#}
+    {#        {% with messages = get_flashed_messages() %}#}
+    {#            {% if messages %}#}
+    {#                <div class="form-group">#}
+    {#                    <ul>#}
+    {#                        {% for message in messages %}#}
+    {#                            <li class="text-danger">{{ message }}</li>#}
+    {#                            <div class="alert alert-danger alert-dismissible fade show" role="alert">#}
+    {#                                {{ message }}#}
+    {#                            </div>#}
+    {#                        {% endfor %}#}
+    {#                    </ul>#}
+    {#                </div>#}
+    {#            {% endif %}#}
+    {#        {% endwith %}#}
+    {#        <div class="form-group">#}
+    {#            <label for="email" class="required"> 邮箱：</label>#}
+    {#            <input type="email" id="email" name="email" required>#}
+    {#        </div>#}
+    {#    <div class="form-group">#}
+    {#        <label for="verification_code" class="required"> 验证码：</label>#}
+    {#        <div class="form-group verification-group">#}
+    {#            <input type="text" id="verification_code" name="verification_code" required>#}
+    {#            <button type="button" id="get_verification_code" class="button-secondary">获取验证码</button>#}
+    {#        </div>#}
+    {#    </div>#}
+    {#        <div class="form-group">#}
+    {#            <label for="username" class="required"> 用户名：</label>#}
+    {#            <input type="text" id="username" name="username" required>#}
+    {#        </div>#}
+    {#        <div class="form-group">#}
+    {#            <label for="password" class="required"> 密码：</label>#}
+    {#            <input type="password" id="password" name="password" required>#}
+    {#        </div>#}
+    {#        <div class="form-group">#}
+    {#            <label for="password_confirm" class="required"> 确认密码：</label>#}
+    {#            <input type="password" id="password_confirm" name="password_confirm" required>#}
+    {#        </div>#}
+    {#        <br>#}
+    {#        <button type="submit">立即注册</button>#}
+    {#    </form>#}
+
+{% endblock %}

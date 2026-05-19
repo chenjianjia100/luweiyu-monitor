@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block head %}
+    <link rel="stylesheet" href="{{ url_for('static',filename='css/question.css') }}">
+{% endblock %}
+
+{% block title %}发表想法{% endblock %}
+
+{% block main %}
+    <div class="jumbotron jumbotron-lg jumbotron-fluid mb-0 pb-3 position-relative bg-white">
+        <div class="container text-white h-100" data-aos="fade-up">
+            <div class="pb-4 text-center">
+            <h2 class="text-body">请说出你的<span class="text-secondary font-weight-bold">想法</span></h2>
+            <p class="text-muted">
+                把你的想法说出来，说不定可以实现哦~~
+            </p>
+        </div>
+            <form action="" method="post">
+                <div class="form-container">
+                    <div class="form-group">
+                        <input name="title" type="text" placeholder="请输入标题" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <textarea name="content" placeholder="请输入内容" id="" class="form-control"
+                                  rows="10"></textarea>
+                    </div>
+                    <div class="form-group" style="text-align: right;">
+                        <button class="btn btn-secondary">不管了，说出去吧</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+{% endblock %}

@@ -1,0 +1,407 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="a2427fe4-52b5-4532-bfdd-ac1ce52eaf37" name="更改" comment="">
+      <change afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/profiles_settings.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/luweiyuoa01.iml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/blueprints/__init__.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/blueprints/assistant.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/blueprints/auth.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/blueprints/chat.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/blueprints/forms.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/blueprints/home.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/blueprints/qa.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/blueprints/test.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/config.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/decorators.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/exts.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/migrations/README" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/migrations/alembic.ini" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/migrations/env.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/migrations/script.py.mako" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/migrations/versions/0df9bc3e8c6c_.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/migrations/versions/344fc20802ba_.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/migrations/versions/9520db21bbca_.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/migrations/versions/a4142ffb1ff7_.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/models.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/oldfile/base_ref.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/oldfile/regist_ref.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/oldfile/regitster_ref.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/css/main.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/css/main.css.map" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/css/vendor/aos.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/css/vendor/bootstrap-toc.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/css/vendor/prism.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/demo/1.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/demo/10.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/demo/2.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/demo/3.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/demo/4.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/demo/5.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/demo/7.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/demo/9.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/demo/avatar.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/demo/avatar2.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/demo/blog1.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/demo/blog2.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/demo/blog3.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/demo/blog4.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/demo/blog5.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/demo/blog6.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/demo/blog7.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/demo/blog8.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/demo/blog9.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/demo/coffee.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/demo/dashb.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/demo/dashb2.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/demo/screenshot.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/demo/screenshot1.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/demo/screenshot2.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/demo/screenshot3.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/demo/screenshot4.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/demo/slide1.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/demo/slide2.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/demo/slide3.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/favicon.ico" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/img/shape.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/js/functions.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/js/vendor/aos.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/js/vendor/bootstrap-toc.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/js/vendor/bootstrap.min.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/js/vendor/jquery.min.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/js/vendor/popper.min.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/js/vendor/prism.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/js/vendor/share.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/_index.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/bootstrap-grid.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/bootstrap-reboot.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/bootstrap-user-variables.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/bootstrap.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_alert.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_badge.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_breadcrumb.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_button-group.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_buttons.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_card.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_carousel.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_close.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_code.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_custom-forms.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_dropdown.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_forms.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_functions.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_grid.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_images.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_input-group.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_jumbotron.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_list-group.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_media.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_mixins.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_modal.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_nav.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_navbar.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_pagination.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_popover.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_print.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_progress.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_reboot.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_root.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_tables.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_tooltip.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_transitions.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_type.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_utilities.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/_variables.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_alert.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_background-variant.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_badge.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_border-radius.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_box-shadow.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_breakpoints.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_buttons.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_caret.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_clearfix.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_float.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_forms.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_gradients.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_grid-framework.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_grid.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_hover.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_image.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_list-group.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_lists.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_nav-divider.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_navbar-align.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_pagination.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_reset-text.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_resize.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_screen-reader.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_size.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_table-row.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_text-emphasis.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_text-hide.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_text-truncate.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_transition.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/mixins/_visibility.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/utilities/_align.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/utilities/_background.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/utilities/_borders.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/utilities/_clearfix.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/utilities/_display.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/utilities/_embed.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/utilities/_flex.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/utilities/_float.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/utilities/_position.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/utilities/_screenreaders.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/utilities/_shadows.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/utilities/_sizing.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/utilities/_spacing.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/utilities/_text.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/1-frameworks/bootstrap/source/utilities/_visibility.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/2-plugins/_index.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/3-base/_base.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/3-base/_index.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/3-base/_mixins.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/3-base/_variables.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/4-modules/_index.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/5-layout/_columns.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/5-layout/_containers.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/5-layout/_extends.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/5-layout/_footer.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/5-layout/_header.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/5-layout/_index.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/5-layout/_layout.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/assets/scss/main.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/bootstrap-4.6.2/js/jquery.slim.min.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/bootstrap/css/bootstrap-theme.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/bootstrap/css/bootstrap-theme.css.map" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/bootstrap/css/bootstrap-theme.min.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/bootstrap/css/bootstrap-theme.min.css.map" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/bootstrap/css/bootstrap.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/bootstrap/css/bootstrap.css.map" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/bootstrap/css/bootstrap.min.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/bootstrap/css/bootstrap.min.css.map" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/bootstrap/fonts/glyphicons-halflings-regular.eot" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/bootstrap/fonts/glyphicons-halflings-regular.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/bootstrap/fonts/glyphicons-halflings-regular.ttf" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/bootstrap/fonts/glyphicons-halflings-regular.woff" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/bootstrap/fonts/glyphicons-halflings-regular.woff2" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/bootstrap/js/bootstrap.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/bootstrap/js/bootstrap.min.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/bootstrap/js/jquery.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/bootstrap/js/jquery.min.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/bootstrap/js/npm.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/css/base.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/css/formtest.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/css/global.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/css/qa_detail.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/css/qa_list.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/css/question.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/css/register_login.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/images/Background.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/images/bear.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/images/zhiliao.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/images/zhiliaologo.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/js/login_alert.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/assistant/as_software.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/assistant/as_software_add.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/assistant/assistant.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/auth/login.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/auth/register.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/base.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/bootstrap_study/00-bootstrap_template.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/bootstrap_study/010-响应式布局.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/bootstrap_study/020-栅格-案例-表单.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/bootstrap_study/020-栅格.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/bootstrap_study/030-按钮.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/bootstrap_study/040-表单-登录案例.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/bootstrap_study/040-表单.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/bootstrap_study/050-导航条-v4.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/bootstrap_study/050-导航条.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/bootstrap_study/060-表格.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/bootstrap_study/070-面板-区域划分.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/bootstrap_study/070-面板.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/bootstrap_study/080-分页.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/bootstrap_study/090-媒体对象.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/bootstrap_study/100-Anchor模板-login.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/bootstrap_study/101-Anchor模板-blog.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/bootstrap_study/102-Anchor模板-集合.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/bootstrap_study/bootstrap_base.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/bootstrap_study/navbar.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/chat/chat_agents.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/home.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/question/qa_detail.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/question/qa_list.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/question/qa_public.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/test/formtest.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/test/llm_chatgpt.html" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="HTML File" />
+        <option value="JavaScript File" />
+        <option value="Python Script" />
+        <option value="CSS File" />
+      </list>
+    </option>
+  </component>
+  <component name="FlaskConsoleOptions" custom-start-script="import sys&#10;sys.path.extend([WORKING_DIR_AND_PYTHON_PATHS])&#10;from flask.cli import ScriptInfo&#10;locals().update(ScriptInfo(create_app=None).load_app().make_shell_context())&#10;print(&quot;Python %s on %s\nApp: %s [%s]\nInstance: %s&quot; % (sys.version, sys.platform, app.import_name, app.env, app.instance_path))">
+    <envs>
+      <env key="FLASK_APP" value="app" />
+    </envs>
+    <option name="myCustomStartScript" value="import sys&#10;sys.path.extend([WORKING_DIR_AND_PYTHON_PATHS])&#10;from flask.cli import ScriptInfo&#10;locals().update(ScriptInfo(create_app=None).load_app().make_shell_context())&#10;print(&quot;Python %s on %s\nApp: %s [%s]\nInstance: %s&quot; % (sys.version, sys.platform, app.import_name, app.env, app.instance_path))" />
+    <option name="myEnvs">
+      <map>
+        <entry key="FLASK_APP" value="app" />
+      </map>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 4
+}</component>
+  <component name="ProjectId" id="2b7kE9wD4Ld77f1CRjfbQ5ird2v" />
+  <component name="ProjectLevelVcsManager">
+    <ConfirmationsSetting value="2" id="Add" />
+  </component>
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ASKED_ADD_EXTERNAL_FILES": "true",
+    "DefaultHtmlFileTemplate": "HTML File",
+    "Python.luweiyuoa01.executor": "Run",
+    "RunOnceActivity.OpenProjectViewOnStart": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "git-widget-placeholder": "master",
+    "last_opened_file_path": "D:/02-小研究/24-vben/vue-vben-admin",
+    "list.type.of.created.stylesheet": "CSS",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "configurable.group.tools",
+    "vue.rearranger.settings.migration": "true"
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="D:\02-小研究\19-flask\luweiyuoa01\templates\chat" />
+      <recent name="D:\02-小研究\19-flask\luweiyuoa01\blueprints" />
+      <recent name="D:\02-小研究\19-flask\luweiyuoa01\templates\test" />
+      <recent name="D:\02-小研究\19-flask\luweiyuoa01\templates\assistant" />
+      <recent name="D:\02-小研究\19-flask\luweiyuoa01\templates\toolbox" />
+    </key>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="D:\02-小研究\19-flask\luweiyuoa01\templates\bootstrap" />
+      <recent name="D:\02-小研究\19-flask\luweiyuoa01\templates\question" />
+      <recent name="D:\02-小研究\19-flask\luweiyuoa01\oldfile" />
+      <recent name="D:\02-小研究\19-flask\luweiyuoa01\templates\auth" />
+    </key>
+  </component>
+  <component name="RunManager">
+    <configuration name="luweiyuoa01" type="PythonConfigurationType" factoryName="Python">
+      <module name="luweiyuoa01" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="" />
+      <option name="IS_MODULE_SDK" value="false" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/app.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-python-sdk-50da183f06c8-2887949eec09-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-233.13135.95" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="应用程序级" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="默认任务">
+      <changelist id="a2427fe4-52b5-4532-bfdd-ac1ce52eaf37" name="更改" comment="" />
+      <created>1705573390692</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1705573390692</updated>
+      <workItem from="1705573391754" duration="9974000" />
+      <workItem from="1705624465124" duration="1173000" />
+      <workItem from="1705626391086" duration="5848000" />
+      <workItem from="1705632307125" duration="7959000" />
+      <workItem from="1705644234873" duration="13280000" />
+      <workItem from="1705664945014" duration="4859000" />
+      <workItem from="1705706329883" duration="19546000" />
+      <workItem from="1705735167801" duration="7124000" />
+      <workItem from="1705756063243" duration="2245000" />
+      <workItem from="1705758703234" duration="17000" />
+      <workItem from="1705794217153" duration="13468000" />
+      <workItem from="1705810416546" duration="472000" />
+      <workItem from="1705818461489" duration="793000" />
+      <workItem from="1705820716460" duration="40000" />
+      <workItem from="1705823688429" duration="759000" />
+      <workItem from="1705899312824" duration="86000" />
+      <workItem from="1705915346413" duration="301000" />
+      <workItem from="1705916245973" duration="44000" />
+      <workItem from="1705926942638" duration="3638000" />
+      <workItem from="1706011534698" duration="6439000" />
+      <workItem from="1706089678565" duration="1352000" />
+      <workItem from="1706266951931" duration="11073000" />
+      <workItem from="1706325003773" duration="12962000" />
+      <workItem from="1706368006471" duration="6309000" />
+      <workItem from="1706432872935" duration="3178000" />
+      <workItem from="1706450323122" duration="2654000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="VcsManagerConfiguration">
+    <option name="ADD_EXTERNAL_FILES_SILENTLY" value="true" />
+  </component>
+</project>

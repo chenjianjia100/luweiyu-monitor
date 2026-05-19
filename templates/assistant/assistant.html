@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block head %}
+    {#    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/register_login.css') }}">#}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% endblock %}
+
+{% block title %}芦苇鱼助手{% endblock %}
+
+{% block main %}
+
+
+    <div class="jumbotron jumbotron-lg jumbotron-fluid mb-0 pb-3 position-relative bg-white" data-aos="fade-up">
+        <div class="container">
+            <div class="row mb-5">
+                <div class="col-md-4 mb-5">
+                    <div class="card shadow-sm border-0" >
+                        <div class="card-body">
+                            <h5 class="card-title">软件工具</h5>
+                            <p class="card-text text-muted">
+                                在这里，您可以找到工作过程中需要的各种软件。有设计软件，也有其他辅助工具。希望可以帮您提高效率，早点下班。
+                            </p>
+                            <a href="{{ url_for("assistant.software_page") }}" class="btn btn-purple btn-round">进去看看</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-5">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-body">
+                            <h5 class="card-title">设计资料</h5>
+                            <p class="card-text text-muted">
+                                在这里，您可以找到工作过程中需要用到的设计资料，希望可以帮您节省在网络上到处找资料的时间。
+                            </p>
+                            <a href="#" class="btn btn-purple btn-round disabled">敬请期待...</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-5">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-body">
+                            <h5 class="card-title">BIM</h5>
+                            <p class="card-text text-muted">
+                                如果您对BIM技术感兴趣，或者您的工作与BIM相关，可以看看这个板块，希望能对您的工作有所帮助。
+                            </p>
+                            <a href="#" class="btn btn-purple btn-round disabled">敬请期待...</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row mb-5">
+                <div class="col-md-4 mb-5">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-body">
+                            <h5 class="card-title">数字化</h5>
+                            <p class="card-text text-muted">
+                                如果您从事数字化相关的工作，或者不再满足于普通设计工作，想往数字化方向转型，看看这里。
+                            </p>
+                            <a href="#" class="btn btn-purple btn-round disabled">敬请期待...</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-5">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-body">
+                            <h5 class="card-title">AI助力</h5>
+                            <p class="card-text text-muted">
+                                GhatGPT横空出世，AI崛起已势不可挡。如果您想试用一些AI工具，刚好我这里整理了一些，有兴趣看看吗？
+                            </p>
+                            <a href="#" class="btn btn-purple btn-round disabled">敬请期待...</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-5">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-body">
+                            <h5 class="card-title">工程师之外</h5>
+                            <p class="card-text text-muted">
+                                在专业技能之外，想必您也想补充一些知识，了解科学、社会的运行逻辑，有兴趣一起学习吗？
+                            </p>
+                            <a href="#" class="btn btn-purple btn-round disabled">敬请期待...</a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+        <div class="form-group" style="text-align: center;" data-aos="fade-up">
+            <a class="btn btn-secondary btn-round btn-lg" href={{ url_for("qa.qa_public_question") }}>
+                如有需要其他内容，请告诉我...
+            </a>
+            <p class="mt-3">
+                听说把我们的愿望和目标大声地表达出来，宇宙就能够接收到这些信息并帮助我们实现哦~~</p>
+        </div>
+    </div>
+
+    {#            <h2 class=""><strong>绘图</strong></h2>#}
+    {#            <div class="row cols-xs-space cols-sm-space cols-md-space mb-5">#}
+    {#                <div class="col-md-6">#}
+    {#                    <div class="card bg-primary">#}
+    {#                        <div class="card-body py-5">#}
+    {#                            <div class="d-flex align-items-start">#}
+    {#                                <img class="rounded-circle shadow mr-3" style="width: 48px; height: 48px" src="{{ url_for('static', filename='assets/img/demo/1.jpg') }}">#}
+    {#                                <div class="icon-text">#}
+    {#                                    <h3 class="heading text-white h4">软件工具</h3>#}
+    {#                                    <p class="text-white mb-0">We took a step further and created a set of 5 pages that#}
+    {#                                        makes it the ideal point to start building websites of any kind.</p>#}
+    {#                                </div>#}
+    {#                            </div>#}
+    {#                        </div>#}
+    {#                    </div>#}
+    {#                </div>#}
+    {#                <div class="col-md-6">#}
+    {#                    <div class="card">#}
+    {#                        <div class="card-body py-5">#}
+    {#                            <div class="d-flex align-items-start">#}
+    {#                                <img class="rounded-circle shadow mr-3" style="width: 48px; height: 48px" src="{{ url_for('static', filename='assets/img/demo/1.jpg') }}">#}
+    {#                                <div class="icon-text">#}
+    {#                                    <h3 class="heading h4">设计资料</h3>#}
+    {#                                    <p class="mb-0">You get a professional theme and a promise that we will respond to#}
+    {#                                        each issue you are having with our theme on Github.</p>#}
+    {#                                </div>#}
+    {#                            </div>#}
+    {#                        </div>#}
+    {#                    </div>#}
+    {#                </div>#}
+    {##}
+    {#            </div>#}
+    {#            <div class="row cols-xs-space cols-sm-space cols-md-space">#}
+    {#                <div class="col-md-6">#}
+    {#                    <div class="card">#}
+    {#                        <div class="card-body py-5">#}
+    {#                            <div class="d-flex align-items-start">#}
+    {#                                <img class="rounded-circle shadow mr-3" style="width: 48px; height: 48px" src="{{ url_for('static', filename='assets/img/demo/1.jpg') }}">#}
+    {#                                <div class="icon-text">#}
+    {#                                    <h3 class="heading h4">BIM</h3>#}
+    {#                                    <p class="mb-0">You get a professional theme and a promise that we will respond to#}
+    {#                                        each issue you are having with our theme on Github.</p>#}
+    {#                                </div>#}
+    {#                            </div>#}
+    {#                        </div>#}
+    {#                    </div>#}
+    {#                </div>#}
+    {#                <div class="col-md-6">#}
+    {#                    <div class="card">#}
+    {#                        <div class="card-body py-5">#}
+    {#                            <div class="d-flex align-items-start">#}
+    {#                                <img class="rounded-circle shadow mr-3" style="width: 48px; height: 48px" src="{{ url_for('static', filename='assets/img/demo/1.jpg') }}">#}
+    {#                                <div class="icon-text">#}
+    {#                                    <h3 class="heading h4">数字化</h3>#}
+    {#                                    <p class="mb-0">You get a professional theme and a promise that we will respond to#}
+    {#                                        each issue you are having with our theme on Github.</p>#}
+    {#                                </div>#}
+    {#                            </div>#}
+    {#                        </div>#}
+    {#                    </div>#}
+    {#                </div>#}
+    {##}
+    {#            </div>#}
+
+
+
+
+
+
+{% endblock %}

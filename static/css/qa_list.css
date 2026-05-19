@@ -1,0 +1,64 @@
+/*body {*/
+/*    font-family: Arial, sans-serif;*/
+/*    background-size: cover;*/
+/*    margin: 0;*/
+/*    padding: 0;*/
+/*    background-color: #F3F3F3;*/
+/*}*/
+
+
+
+/*.main{*/
+/*    border: 1px solid #e6e6e6;*/
+/*    width: 800px;*/
+/*    margin: 20px auto;*/
+/*}*/
+
+/*.question-ul{*/
+/*    width: 800px;*/
+/*}*/
+
+/*.question-ul li{*/
+/*    padding: 10px;*/
+/*    overflow: hidden;*/
+/*    width: 800px;*/
+/*    border-bottom:1px solid #eee;*/
+/*}*/
+/*.side-question{*/
+/*    float: left;*/
+/*    height:100%;*/
+/*}*/
+/*.side-question-avatar{*/
+/*    width: 30px;*/
+/*    height:30px;*/
+/*    border-radius: 3px;*/
+/*}*/
+
+/*.question-main{*/
+/*    float: left;*/
+/*    width: 720px;*/
+/*    margin-left:10px;*/
+/*    overflow: hidden;*/
+/*}*/
+
+/*.question-title a{*/
+    /*color: #259;*/
+    /*font-size:14px;*/
+    /*font-weight: 900;*/
+/*}*/
+/*.question-author{*/
+    /*font-size: 12px;*/
+    /*margin-top: 5px;*/
+/*}*/
+/*.question-content{*/
+    /*margin-top: 5px;*/
+    /*font-size:12px;*/
+/*}*/
+.question-detail{
+    text-align: right;
+    /*margin-top: 10px;*/
+    /*margin-right: 10px;*/
+}
+.question-detail .question-author{
+    margin-right:10px;
+}

@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block head %}
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/register_login.css') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% endblock %}
+
+{% block title %}登录{% endblock %}
+{#{% block title %}{{ msg }}{% endblock %}#}
+
+
+
+{% block main %}
+
+    <!--------------------------------------
+    NAVBAR
+    --------------------------------------->
+    <nav class="topnav navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+        <div class="container-fluid">
+            <div class="navbar-collapse collapse" id="navbarColor02" style="">
+                <ul class="navbar-nav mr-auto d-flex align-items-center">
+                    <i class="fa fa-angle-double-left fa-1x navbar-text"></i>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">首页</a>
+                    </li>
+
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <!-- End Navbar -->
+    <!-- Main -->
+    <div class="d-md-flex h-md-100 align-items-center">
+        <div class="col-md-6 p-0 bg-indigo h-md-100">
+            <div class="text-white d-md-flex align-items-center h-100 p-5 text-center justify-content-center">
+                <div class="logoarea pt-5 pb-5">
+                    <h1 class="mb-0 mt-3 display-4"><strong>芦苇鱼</strong></h1>
+                    <h5 class="mb-4 font-weight-light">your helpful assistant <i
+                            class="fab fa-sass fa-2x text-cyan"></i></h5>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 p-0 bg-white h-md-100 loginarea">
+            <div class="d-md-flex align-items-center h-md-100 p-5 justify-content-center">
+                <form class="border rounded p-5 w-50" action="" method="post">
+                    <h3 class="text-center">登录</h3>
+                    {% with messages = get_flashed_messages() %}
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-danger" role="alert">
+                                    <i class="fas fa-bullhorn"></i> {{ message }}
+                                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                        <span aria-hidden="true">×</span>
+                                    </button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+                    <div class="form-group">
+                        <input type="email" id="email" name="email" class="form-control" aria-describedby="emailHelp"
+                               placeholder="邮箱" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="password" name="password" class="form-control" placeholder="密码"
+                               required>
+                    </div>
+                    <div class="form-group form-check">
+                        <input type="checkbox" class="form-check-input" id="exampleCheck1">
+                        <label class="form-check-label small text-muted" for="exampleCheck1">记住我的账号</label>
+                    </div>
+                    <button type="submit" class="btn btn-success btn-round btn-block shadow-sm">登录</button>
+                    <small class="d-block mt-4 text-center">
+                        <a class="text-gray" href="{{ url_for('auth.register_page') }}">没有账号？注册一个。</a>
+                    </small>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- End Main -->
+
+
+{% endblock %}
+
+

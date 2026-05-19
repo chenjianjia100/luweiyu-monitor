@@ -1,0 +1,504 @@
+{% extends "base.html" %}
+
+{% block title %}ETF管理{% endblock %}
+
+{% block head %}
+<style>
+    .container { max-width: 1400px; }
+    .table-responsive { font-size: 14px; }
+    .table th { white-space: nowrap; }
+    .table td { vertical-align: middle; }
+    .btn-sm { padding: 0.25rem 0.5rem; font-size: 0.875rem; }
+    .modal-body .form-group { margin-bottom: 1rem; }
+    .modal-body label { font-weight: 500; }
+    .breadcrumb { background: transparent; padding: 0; margin-bottom: 1rem; }
+    .text-muted { color: #6c757d !important; }
+    .action-col { min-width: 150px; }
+    #flashMessage {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 9999;
+        min-width: 300px;
+        max-width: 600px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="container-fluid mt-5 pt-5 px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">ETF管理</h2>
+        <div class="btn-group">
+            <button type="button" class="btn btn-primary mr-2" data-toggle="modal" data-target="#addEtfModal">
+                <i class="fas fa-plus"></i> 新增ETF
+            </button>
+            <button type="button" class="btn btn-success mr-2" data-toggle="modal" data-target="#importModal">
+                <i class="fas fa-upload"></i> 导入
+            </button>
+            <button type="button" class="btn btn-success mr-2" onclick="exportData()">
+                <i class="fas fa-download"></i> 导出
+            </button>
+            <button type="button" class="btn btn-primary mr-2" data-toggle="modal" data-target="#batchFetchModal">
+                <i class="fas fa-sync-alt"></i> 批量拉取
+            </button>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="alert alert-info alert-dismissible fade show" role="alert" id="flashMessage">
+                {% for message in messages %}
+                    <p class="mb-0">{{ message }}</p>
+                {% endfor %}
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover bg-white">
+            <thead class="thead-dark">
+                <tr>
+                    <th>ETF代码</th>
+                    <th>ETF简称</th>
+                    <th>跟踪指数代码</th>
+                    <th>一级行业</th>
+                    <th>二级行业</th>
+                    <th>基金公司</th>
+                    <th>成立日期</th>
+                    <th>管理费</th>
+                    <th>托管费</th>
+                    <th>备注</th>
+                    <th class="action-col">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if etfs %}
+                    {% for etf in etfs %}
+                    <tr>
+                        <td>{{ etf.etf_code }}</td>
+                        <td>{{ etf.etf_name }}</td>
+                        <td>{{ etf.tracking_index_code or '-' }}</td>
+                        <td>{{ etf.level_1_industry or '-' }}</td>
+                        <td>{{ etf.level_2_industry or '-' }}</td>
+                        <td>{{ etf.fund_company or '-' }}</td>
+                        <td>{{ etf.establish_date or '-' }}</td>
+                        <td>{{ etf.management_fee if etf.management_fee is not none else '-' }}</td>
+                        <td>{{ etf.custody_fee if etf.custody_fee is not none else '-' }}</td>
+                        <td>{{ etf.remark or '-' }}</td>
+                        <td>
+                            <a href="{{ url_for('etf.etf_detail', etf_id=etf.id) }}" class="btn btn-info btn-sm" title="查看详情">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{{ url_for('etf.manage_etf_daily', etf_id=etf.id) }}" class="btn btn-secondary btn-sm" title="查看日频数据">
+                                <i class="fas fa-chart-line"></i>
+                            </a>
+                            <button type="button" class="btn btn-success btn-sm fetch-btn"
+                                    data-id="{{ etf.id }}"
+                                    data-code="{{ etf.etf_code }}"
+                                    data-name="{{ etf.etf_name }}"
+                                    data-tracking="{{ etf.tracking_index_code or '' }}"
+                                    title="拉取日频数据">
+                                <i class="fas fa-download"></i>
+                            </button>
+                            <button type="button" class="btn btn-primary btn-sm edit-btn"
+                                    data-id="{{ etf.id }}"
+                                    data-code="{{ etf.etf_code }}"
+                                    data-name="{{ etf.etf_name }}"
+                                    data-tracking="{{ etf.tracking_index_code or '' }}"
+                                    data-level1="{{ etf.level_1_industry or '' }}"
+                                    data-level2="{{ etf.level_2_industry or '' }}"
+                                    data-company="{{ etf.fund_company or '' }}"
+                                    data-date="{{ etf.establish_date or '' }}"
+                                    data-mgmt="{{ etf.management_fee if etf.management_fee is not none else '' }}"
+                                    data-custody="{{ etf.custody_fee if etf.custody_fee is not none else '' }}"
+                                    data-remark="{{ etf.remark or '' }}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button type="button" class="btn btn-danger btn-sm delete-btn"
+                                    data-id="{{ etf.id }}"
+                                    data-name="{{ etf.etf_name }}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="11" class="text-center text-muted">暂无数据</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="addEtfModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">新增ETF</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <form method="POST" action="{{ url_for('etf.add_etf') }}">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="etf_code">ETF代码 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="etf_code" name="etf_code" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="etf_name">ETF简称 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="etf_name" name="etf_name" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="tracking_index_code">跟踪指数代码</label>
+                                <input type="text" class="form-control" id="tracking_index_code" name="tracking_index_code">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="fund_company">基金公司</label>
+                                <input type="text" class="form-control" id="fund_company" name="fund_company">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="level_1_industry">一级行业</label>
+                                <input type="text" class="form-control" id="level_1_industry" name="level_1_industry">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="level_2_industry">二级行业</label>
+                                <input type="text" class="form-control" id="level_2_industry" name="level_2_industry">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="establish_date">成立日期</label>
+                                <input type="date" class="form-control" id="establish_date" name="establish_date">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="management_fee">管理费(%)</label>
+                                <input type="number" step="0.01" class="form-control" id="management_fee" name="management_fee">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="custody_fee">托管费(%)</label>
+                                <input type="number" step="0.01" class="form-control" id="custody_fee" name="custody_fee">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="remark">备注</label>
+                        <textarea class="form-control" id="remark" name="remark" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="fetchDailyModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">拉取日频数据</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <form method="POST" action="{{ url_for('etf.fetch_daily_data') }}">
+                <div class="modal-body">
+                    <input type="hidden" id="fetch_etf_id" name="etf_id">
+                    <input type="hidden" id="fetch_etf_code" name="etf_code">
+                    <div class="form-group">
+                        <label for="fetch_etf_name">ETF名称</label>
+                        <input type="text" class="form-control" id="fetch_etf_name" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="fetch_etf_code_display">ETF代码</label>
+                        <input type="text" class="form-control" id="fetch_etf_code_display" readonly>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="start_date">开始日期</label>
+                                <input type="date" class="form-control" id="start_date" name="start_date" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="end_date">结束日期</label>
+                                <input type="date" class="form-control" id="end_date" name="end_date" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <strong>注意：</strong>将从baostock拉取指定日期范围内的K线数据，并保存到该ETF的日频数据表中。
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-success">开始拉取</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="batchFetchModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">批量拉取日频数据</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <form method="POST" id="batchFetchForm" action="{{ url_for('etf.batch_fetch_daily_data') }}">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="batch_start_date">开始日期</label>
+                                <input type="date" class="form-control" id="batch_start_date" name="start_date" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="batch_end_date">结束日期</label>
+                                <input type="date" class="form-control" id="batch_end_date" name="end_date" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <strong>注意：</strong>将为当前所有ETF从baostock拉取指定日期范围内的K线数据，并保存到对应的日频数据表中。
+                    </div>
+                    <div id="batchFetchLoading" class="mt-3" style="display: none;">
+                        <div class="d-flex align-items-center">
+                            <div class="spinner-border text-primary mr-3" role="status">
+                                <span class="sr-only">Loading...</span>
+                            </div>
+                            <span>正在拉取数据，请稍候...</span>
+                        </div>
+                        <div class="alert alert-info mt-3 mb-0" style="font-size: 0.9rem;">
+                            <i class="fas fa-info-circle mr-1"></i>拉取可能需要较长时间，请耐心等待，不要关闭页面
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="submit" id="batchFetchBtn" class="btn btn-primary">开始批量拉取</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editEtfModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">编辑ETF</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <form method="POST" id="editForm">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="edit_etf_code">ETF代码 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="edit_etf_code" name="etf_code" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="edit_etf_name">ETF简称 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="edit_etf_name" name="etf_name" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="edit_tracking_index_code">跟踪指数代码</label>
+                                <input type="text" class="form-control" id="edit_tracking_index_code" name="tracking_index_code">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="edit_fund_company">基金公司</label>
+                                <input type="text" class="form-control" id="edit_fund_company" name="fund_company">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="edit_level_1_industry">一级行业</label>
+                                <input type="text" class="form-control" id="edit_level_1_industry" name="level_1_industry">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="edit_level_2_industry">二级行业</label>
+                                <input type="text" class="form-control" id="edit_level_2_industry" name="level_2_industry">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="edit_establish_date">成立日期</label>
+                                <input type="date" class="form-control" id="edit_establish_date" name="establish_date">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="edit_management_fee">管理费(%)</label>
+                                <input type="number" step="0.01" class="form-control" id="edit_management_fee" name="management_fee">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="edit_custody_fee">托管费(%)</label>
+                                <input type="number" step="0.01" class="form-control" id="edit_custody_fee" name="custody_fee">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_remark">备注</label>
+                        <textarea class="form-control" id="edit_remark" name="remark" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="importModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">导入ETF数据</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <form method="POST" action="{{ url_for('etf.import_etf') }}">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="json_data">JSON数据</label>
+                        <textarea class="form-control" id="json_data" name="json_data" rows="10" placeholder='[{"etf_code":"510300","etf_name":"沪深300ETF","tracking_index_code":"000300","level_1_industry":"规模","level_2_industry":"沪深300","fund_company":"华夏基金","establish_date":"2012-12-25","management_fee":0.5,"custody_fee":0.1,"remark":"国内规模最大的沪深300ETF"}]'></textarea>
+                        <small class="form-text text-muted">支持批量导入，JSON数组格式</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-success">导入</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var flashMessage = document.getElementById('flashMessage');
+    if (flashMessage) {
+        setTimeout(function() {
+            flashMessage.classList.remove('show');
+            setTimeout(function() {
+                flashMessage.remove();
+            }, 150);
+        }, 3000);
+    }
+
+    $('.edit-btn').click(function() {
+        var $btn = $(this);
+        document.getElementById('editForm').action = '/etf/edit/' + $btn.data('id');
+        document.getElementById('edit_etf_code').value = $btn.data('code');
+        document.getElementById('edit_etf_name').value = $btn.data('name');
+        document.getElementById('edit_tracking_index_code').value = $btn.data('tracking');
+        document.getElementById('edit_level_1_industry').value = $btn.data('level1');
+        document.getElementById('edit_level_2_industry').value = $btn.data('level2');
+        document.getElementById('edit_fund_company').value = $btn.data('company');
+        document.getElementById('edit_establish_date').value = $btn.data('date');
+        document.getElementById('edit_management_fee').value = $btn.data('mgmt');
+        document.getElementById('edit_custody_fee').value = $btn.data('custody');
+        document.getElementById('edit_remark').value = $btn.data('remark');
+        $('#editEtfModal').modal('show');
+    });
+
+    $('.delete-btn').click(function() {
+        var $btn = $(this);
+        var id = $btn.data('id');
+        var name = $btn.data('name');
+        if (confirm('确定要删除ETF "' + name + '" 吗？')) {
+            var form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/etf/delete/' + id;
+            document.body.appendChild(form);
+            form.submit();
+        }
+    });
+
+    $('.fetch-btn').click(function() {
+        var $btn = $(this);
+        document.getElementById('fetch_etf_id').value = $btn.data('id');
+        document.getElementById('fetch_etf_code').value = $btn.data('code');
+        document.getElementById('fetch_etf_name').value = $btn.data('code') + ' - ' + $btn.data('name');
+        document.getElementById('fetch_etf_code_display').value = $btn.data('code');
+        $('#fetchDailyModal').modal('show');
+    });
+});
+
+function exportData() {
+    fetch('/etf/export')
+        .then(response => response.json())
+        .then(data => {
+            var jsonStr = JSON.stringify(data, null, 2);
+            var blob = new Blob([jsonStr], { type: 'application/json' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'etf_export_' + new Date().toISOString().slice(0,10) + '.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        })
+        .catch(error => {
+            alert('导出失败：' + error);
+        });
+}
+
+$(document).ready(function() {
+    $('#batchFetchForm').on('submit', function() {
+        $('#batchFetchBtn').prop('disabled', true).html('<span class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>正在拉取...');
+        $('#batchFetchLoading').show();
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block head %}
+    {#    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/register_login.css') }}">#}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% endblock %}
+
+{% block title %}芦苇鱼助手{% endblock %}
+
+{% block main %}
+
+    <div class="jumbotron jumbotron-lg jumbotron-fluid mb-0 pb-3 position-relative bg-white" data-aos="fade-up">
+        <div>
+            <div class="mt-5">
+                <h3 class="h3">流式输出样例:</h3>
+            </div>
+            <form id="input-form" method="POST" class="d-flex">
+                <input type="text" name="input_text" maxlength="500" class="d-flex">
+            </form>
+            <div class="cajas">
+                <div>
+                    <testarea class="card-text" id="result">
+                    </testarea>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 在 HTML 页面中增加一个脚本块 -->
+    <script>
+        var searchForm = document.getElementById('input-form');
+        searchForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+
+            var formData = new FormData(searchForm);
+            formData.append('input_text', searchForm.elements.input_text.value);
+
+            try {
+                const response = await fetch('/completion', {
+                    method: 'POST',
+                    body: formData
+                });
+                const reader = response.body.getReader();
+                document.getElementById("result").innerHTML = "";
+                while (true) {
+                    const {done, value} = await reader.read();
+                    if (done) break;
+                    const text = new TextDecoder().decode(value);
+                    document.getElementById("result").innerHTML += text;
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        });
+    </script>
+    {#    <script>#}
+    {#        document.addEventListener('DOMContentLoaded', function () {#}
+    {#            // 找到确定按钮#}
+    {#            var submitButton = document.querySelector('#submit-button');#}
+    {##}
+    {#            // 当确定按钮被点击时#}
+    {#            submitButton.addEventListener('click', function () {#}
+    {#                // 获取输入内容#}
+    {#                var inputContent = document.querySelector('#content').value;#}
+    {##}
+    {#                // 发送请求到后端视图函数#}
+    {#                fetch('/chat?message=' + inputContent)#}
+    {#                    .then(response => response.json())#}
+    {#                    .then(data => {#}
+    {#                        // 将返回的数据显示在对话文本区域中#}
+    {#                        document.querySelector('#chatbot').value = data.data.message;#}
+    {#                    });#}
+    {#            });#}
+    {#        });#}
+    {#    </script>#}
+
+
+{% endblock %}
+

@@ -1,0 +1,426 @@
+{% extends "base.html" %}
+
+{% block title %}股市指数管理{% endblock %}
+
+{% block head %}
+<style>
+    .status-badge {
+        font-size: 0.75rem;
+    }
+    #addStockIndexModal .modal-dialog {
+        margin: 20px auto;
+        max-width: 500px;
+    }
+    #flashMessage {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 9999;
+        min-width: 300px;
+        max-width: 600px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .table-container {
+        max-height: 70vh;
+        overflow-y: auto;
+    }
+    .table-container thead th {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background-color: #343a40;
+        color: white;
+    }
+    .table-container table {
+        margin-bottom: 0;
+    }
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="container-fluid mt-5 pt-5 px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">股市指数管理</h2>
+        <div class="btn-group">
+            <button type="button" class="btn btn-info mr-2" data-toggle="modal" data-target="#calculateTemperatureModal">
+                <i class="fas fa-calculator"></i> 温度计算
+            </button>
+            <button type="button" class="btn btn-success mr-2" data-toggle="modal" data-target="#importStockIndexModal">
+                <i class="fas fa-upload"></i> 导入
+            </button>
+            <a href="{{ url_for('stock_index.fetch_page') }}" class="btn btn-success mr-2">
+                <i class="fas fa-robot"></i> 智能提取
+            </a>
+            <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#addStockIndexModal">
+                <i class="fas fa-plus"></i> 新增指数
+            </button>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="alert alert-info alert-dismissible fade show" role="alert" id="flashMessage">
+                {% for message in messages %}
+                    <p class="mb-0">{{ message }}</p>
+                {% endfor %}
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('stock_index.manage_stock_index') }}" class="form-inline">
+                <div class="form-group mr-3">
+                    <label for="filter_date" class="mr-2">数据日期：</label>
+                    <input type="date" class="form-control" id="filter_date" name="date" value="{{ filter_date }}">
+                </div>
+                <div class="form-group mr-3">
+                    <label for="sort_by" class="mr-2">排序：</label>
+                    <select class="form-control" id="sort_by" name="sort_by">
+                        <option value="index_code" {% if sort_by == 'index_code' %}selected{% endif %}>指数代码</option>
+                        <option value="temperature" {% if sort_by == 'temperature' %}selected{% endif %}>温度</option>
+                    </select>
+                </div>
+                <div class="form-group mr-3">
+                    <label for="sort_order" class="mr-2">顺序：</label>
+                    <select class="form-control" id="sort_order" name="sort_order">
+                        <option value="asc" {% if sort_order == 'asc' %}selected{% endif %}>正序</option>
+                        <option value="desc" {% if sort_order == 'desc' %}selected{% endif %}>倒序</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary mr-2">查询</button>
+                <a href="{{ url_for('stock_index.manage_stock_index', latest=1) }}" class="btn btn-success">最近数据</a>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-container table-responsive">
+                <table class="table table-hover">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>序号</th>
+                            <th>指数代码</th>
+                            <th>指数名称</th>
+                            <th>类型</th>
+                            <th>规模</th>
+                            <th>风格</th>
+                            <th>评价</th>
+                            <th>PE-TTM</th>
+                            <th>百分位</th>
+                            <th>PE静态</th>
+                            <th>百分位</th>
+                            <th>PB</th>
+                            <th>百分位</th>
+                            <th>PS</th>
+                            <th>百分位</th>
+                            <th>股息率</th>
+                            <th>百分位</th>
+                            <th>ROE</th>
+                            <th>估值</th>
+                            <th>温度</th>
+                            <th>数据来源</th>
+                            <th>对应日期</th>
+                            <th style="min-width: 150px;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in indexes %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ item.index_code }}</td>
+                            <td>{{ item.index_name }}</td>
+                            <td>{{ item.index_type or '-' }}</td>
+                            <td>{{ item.index_scale or '-' }}</td>
+                            <td>{{ item.growth_style or '-' }}</td>
+                            <td>{{ item.comment or '-' }}</td>
+                            <td>{{ item.pe_ttm }}</td>
+                            <td>{{ item.pe_ttm_percentile }}</td>
+                            <td>{{ item.pe_static }}</td>
+                            <td>{{ item.pe_static_percentile }}</td>
+                            <td>{{ item.pb_ratio }}</td>
+                            <td>{{ item.pb_ratio_percentile }}</td>
+                            <td>{{ item.ps_ratio }}</td>
+                            <td>{{ item.ps_ratio_percentile }}</td>
+                            <td>{{ item.dividend_yield }}</td>
+                            <td>{{ item.dividend_yield_percentile }}</td>
+                            <td>{{ item.roe }}</td>
+                            <td>{{ item.value_level }}</td>
+                            <td>{{ item.temperature }}</td>
+                            <td>{{ item.data_source }}</td>
+                            <td>{{ item.metrics_date }}</td>
+                            <td style="min-width: 150px;">
+                                <form method="POST" action="{{ url_for('stock_index.toggle_status', index_code=item.index_code) }}" style="display:inline;">
+                                    <button type="submit" class="btn btn-sm btn-secondary mr-1" title="删除">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                                <button type="button" class="btn btn-sm btn-warning mr-1" data-toggle="modal" data-target="#editStockIndexModal"
+                                    data-code="{{ item.index_code }}" data-name="{{ item.index_name }}" data-exchange="{{ item.exchange }}"
+                                    data-index-type="{{ item.index_type }}" data-index-scale="{{ item.index_scale }}"
+                                    data-growth-style="{{ item.growth_style }}" data-comment="{{ item.comment }}" title="编辑">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="21" class="text-center text-muted">暂无指数数据</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="calculateTemperatureModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">温度计算</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <form method="POST" action="{{ url_for('stock_index.calculate_temperature') }}">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="calc_date">数据日期 <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" id="calc_date" name="date" required>
+                        <small class="form-text text-muted">选择要计算温度的数据日期</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="calc_rule">计算规则 <span class="text-danger">*</span></label>
+                        <select class="form-control" id="calc_rule" name="rule" required>
+                            <option value="rule1">规则1：滚动市盈率百分位×0.3 + PB百分位×0.7</option>
+                            <option value="rule2">规则2：滚动市盈率百分位×0.5 + PB百分位×0.5</option>
+                            <option value="rule3">规则3：根据类型自动计算（行业用规则1，其他用规则2）</option>
+                        </select>
+                        <small class="form-text text-muted">选择温度计算规则</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-info">计算温度</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="importStockIndexModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">导入指数数据</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <form method="POST" action="{{ url_for('stock_index.import_stock_index') }}" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="import_file">选择CSV文件 <span class="text-danger">*</span></label>
+                        <input type="file" class="form-control-file" id="import_file" name="file" accept=".csv" required>
+                        <small class="form-text text-muted">请上传符合格式的CSV文件，编码为UTF-8</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="import_date">数据日期 <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" id="import_date" name="date" required>
+                        <small class="form-text text-muted">选择指标数据对应的日期</small>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" name="update_existing" value="1"> 更新已存在的指数数据
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" name="update_daily_metrics" value="1" checked> 同时导入每日指标数据
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-success">导入</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addStockIndexModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">新增指数</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <form method="POST" action="{{ url_for('stock_index.add_stock_index') }}">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="add_index_code">指数代码 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="add_index_code" name="index_code" required maxlength="50">
+                    </div>
+                    <div class="form-group">
+                        <label for="add_index_name">指数名称 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="add_index_name" name="index_name" required maxlength="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="add_exchange">交易所</label>
+                        <input type="text" class="form-control" id="add_exchange" name="exchange" maxlength="50" placeholder="如：上证、深证、沪深">
+                    </div>
+                    <div class="form-group">
+                        <label for="add_index_type">指数类型</label>
+                        <select class="form-control" id="add_index_type" name="index_type">
+                            <option value="">请选择</option>
+                            <option value="wide_base">宽基</option>
+                            <option value="industry">行业</option>
+                            <option value="theme">主题</option>
+                            <option value="strategy">策略</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="add_index_scale">规模分类</label>
+                        <select class="form-control" id="add_index_scale" name="index_scale">
+                            <option value="">请选择</option>
+                            <option value="mega_cap">超大盘</option>
+                            <option value="large_cap">大盘</option>
+                            <option value="mid_cap">中盘</option>
+                            <option value="micro_small_cap">小微盘</option>
+                            <option value="small_cap">小盘</option>
+                            <option value="micro_cap">微盘</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="add_growth_style">成长性</label>
+                        <select class="form-control" id="add_growth_style" name="growth_style">
+                            <option value="">请选择</option>
+                            <option value="value">价值</option>
+                            <option value="balance">均衡</option>
+                            <option value="growth">成长</option>
+                            <option value="value_growth">价值成长</option>
+                            <option value="growth_value">成长价值</option>
+                            <option value="cycle">周期</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="add_comment">评价</label>
+                        <textarea class="form-control" id="add_comment" name="comment" rows="3" placeholder="输入评价信息"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editStockIndexModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">编辑指数</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <form method="POST" action="{{ url_for('stock_index.edit_stock_index') }}">
+                <div class="modal-body">
+                    <input type="hidden" id="edit_index_code" name="index_code">
+                    <div class="form-group">
+                        <label for="edit_index_code_display">指数代码</label>
+                        <input type="text" class="form-control" id="edit_index_code_display" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_index_name">指数名称 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="edit_index_name" name="index_name" required maxlength="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_exchange">交易所</label>
+                        <input type="text" class="form-control" id="edit_exchange" name="exchange" maxlength="50" placeholder="如：上证、深证、沪深">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_index_type">指数类型</label>
+                        <select class="form-control" id="edit_index_type" name="index_type">
+                            <option value="">请选择</option>
+                            <option value="wide_base">宽基</option>
+                            <option value="industry">行业</option>
+                            <option value="theme">主题</option>
+                            <option value="strategy">策略</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_index_scale">规模分类</label>
+                        <select class="form-control" id="edit_index_scale" name="index_scale">
+                            <option value="">请选择</option>
+                            <option value="mega_cap">超大盘</option>
+                            <option value="large_cap">大盘</option>
+                            <option value="mid_cap">中盘</option>
+                            <option value="micro_small_cap">小微盘</option>
+                            <option value="small_cap">小盘</option>
+                            <option value="micro_cap">微盘</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_growth_style">成长性</label>
+                        <select class="form-control" id="edit_growth_style" name="growth_style">
+                            <option value="">请选择</option>
+                            <option value="value">价值</option>
+                            <option value="balance">均衡</option>
+                            <option value="growth">成长</option>
+                            <option value="value_growth">价值成长</option>
+                            <option value="growth_value">成长价值</option>
+                            <option value="cycle">周期</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_comment">评价</label>
+                        <textarea class="form-control" id="edit_comment" name="comment" rows="3" placeholder="输入评价信息"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var flashMessage = document.getElementById('flashMessage');
+    if (flashMessage) {
+        setTimeout(function() {
+            flashMessage.classList.remove('show');
+            setTimeout(function() {
+                flashMessage.remove();
+            }, 150);
+        }, 2000);
+    }
+
+    $('#editStockIndexModal').on('show.bs.modal', function(event) {
+        var button = $(event.relatedTarget);
+        var code = button.data('code');
+        var name = button.data('name');
+        var exchange = button.data('exchange') || '';
+        var indexType = button.data('index-type') || '';
+        var indexScale = button.data('index-scale') || '';
+        var growthStyle = button.data('growth-style') || '';
+        var comment = button.data('comment') || '';
+
+        var modal = $(this);
+        modal.find('#edit_index_code').val(code);
+        modal.find('#edit_index_code_display').val(code);
+        modal.find('#edit_index_name').val(name);
+        modal.find('#edit_exchange').val(exchange);
+        modal.find('#edit_index_type').val(indexType);
+        modal.find('#edit_index_scale').val(indexScale);
+        modal.find('#edit_growth_style').val(growthStyle);
+        modal.find('#edit_comment').val(comment);
+    });
+});
+</script>
+{% endblock %}

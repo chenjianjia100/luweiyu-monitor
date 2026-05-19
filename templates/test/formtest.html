@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block head %}
+        <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/formtest.css') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% endblock %}
+
+{% block title %}芦苇鱼助手{% endblock %}
+
+{% block main %}
+
+
+    <div class="mt-5">
+        <h3 class="h3">流式输出样例:</h3>
+    </div>
+{#    <section class="buscar">#}
+{#    <div class="search-container">#}
+    <form id="input-form" method="POST" class="d-flex">
+        <input type="text" name="input_text" maxlength="500" class="d-flex">
+    </form>
+{#    <div class="respuesta">#}
+{#    <div class="resp-grid-container">#}
+{#    <div class="resp-grid">#}
+    <div class="cajas">
+        <div>
+            <testarea class="card-text" id="result">
+            </testarea>
+        </div>
+    </div>
+    <script>
+        var searchForm = document.getElementById('input-form');
+        searchForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+
+            var formData = new FormData(searchForm);
+            formData.append('input_text', searchForm.elements.input_text.value);
+
+            try {
+                const response = await fetch('/completion', {
+                    method: 'POST',
+                    body: formData
+                });
+                const reader = response.body.getReader();
+                document.getElementById("result").innerHTML = "";
+                while (true) {
+                    const {done, value} = await reader.read();
+                    if (done) break;
+                    const text = new TextDecoder().decode(value);
+                    document.getElementById("result").innerHTML += text;
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        });
+    </script>
+
+
+{% endblock %}
+

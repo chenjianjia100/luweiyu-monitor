@@ -1,0 +1,341 @@
+{% extends "base.html" %}
+
+{% block title %}行业管理{% endblock %}
+
+{% block head %}
+<style>
+    .status-badge {
+        font-size: 0.75rem;
+    }
+    #addIndustryModal .modal-dialog {
+        margin: 20px auto;
+        max-width: 500px;
+    }
+    #flashMessage {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 9999;
+        min-width: 300px;
+        max-width: 600px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .table-container {
+        max-height: 70vh;
+        overflow-y: auto;
+    }
+    .table-container thead th {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background-color: #343a40;
+        color: white;
+    }
+    .table-container table {
+        margin-bottom: 0;
+    }
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="container-fluid mt-5 pt-5 px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">行业管理</h2>
+        <div class="btn-group">
+            <button type="button" class="btn btn-info mr-2" data-toggle="modal" data-target="#calculateTemperatureModal">
+                <i class="fas fa-calculator"></i> 温度计算
+            </button>
+            <button type="button" class="btn btn-success mr-2" data-toggle="modal" data-target="#importIndustryModal" title="仅用于导入乐咕乐股数据">
+                <i class="fas fa-upload"></i> 导入
+            </button>
+            <a href="{{ url_for('industry.fetch_page') }}" class="btn btn-success mr-2">
+                <i class="fas fa-robot"></i> 智能提取
+            </a>
+            <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#addIndustryModal">
+                <i class="fas fa-plus"></i> 新增行业
+            </button>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="alert alert-info alert-dismissible fade show" role="alert" id="flashMessage">
+                {% for message in messages %}
+                    <p class="mb-0">{{ message }}</p>
+                {% endfor %}
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('industry.manage_industry') }}" class="form-inline">
+                <div class="form-group mr-3">
+                    <label for="filter_date" class="mr-2">数据日期：</label>
+                    <input type="date" class="form-control" id="filter_date" name="date" value="{{ filter_date }}">
+                </div>
+                <div class="form-group mr-3">
+                    <label for="sort_by" class="mr-2">排序：</label>
+                    <select class="form-control" id="sort_by" name="sort_by">
+                        <option value="industry_code" {% if sort_by == 'industry_code' %}selected{% endif %}>行业代码</option>
+                        <option value="temperature" {% if sort_by == 'temperature' %}selected{% endif %}>温度</option>
+                    </select>
+                </div>
+                <div class="form-group mr-3">
+                    <label for="sort_order" class="mr-2">顺序：</label>
+                    <select class="form-control" id="sort_order" name="sort_order">
+                        <option value="asc" {% if sort_order == 'asc' %}selected{% endif %}>正序</option>
+                        <option value="desc" {% if sort_order == 'desc' %}selected{% endif %}>倒序</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary mr-2">查询</button>
+                <a href="{{ url_for('industry.manage_industry', latest=1) }}" class="btn btn-success">最近数据</a>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-container table-responsive">
+                <table class="table table-hover">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>序号</th>
+                            <th>行业代码</th>
+                            <th>行业名称</th>
+                            <th>PE</th>
+                            <th>百分位</th>
+                            <th>PE-TTM</th>
+                            <th>百分位</th>
+                            <th>PB</th>
+                            <th>百分位</th>
+                            <th>股息率</th>
+                            <th>股息率百分位</th>
+                            <th>ROE</th>
+                            <th>PS</th>
+                            <th>百分位</th>
+                            <th>EV/EBITDA</th>
+                            <th>百分位</th>
+                            <th>PEG</th>
+                            <th>PCF</th>
+                            <th>PCF百分位</th>
+                            <th>估值</th>
+                            <th>温度</th>
+                            <th>数据来源</th>
+                            <th>对应日期</th>
+                            <th style="min-width: 150px;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in industries %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ item.industry_code }}</td>
+                            <td>{{ item.industry_name }}</td>
+                            <td>{{ item.static_pe }}</td>
+                            <td>{{ item.static_pe_percentile }}</td>
+                            <td>{{ item.ttm_pe }}</td>
+                            <td>{{ item.ttm_pe_percentile }}</td>
+                            <td>{{ item.pb_ratio }}</td>
+                            <td>{{ item.pb_ratio_percentile }}</td>
+                            <td>{{ item.static_dividend_yield }}</td>
+                            <td>{{ item.static_dividend_yield_percentile }}</td>
+                            <td>{{ item.roe }}</td>
+                            <td>{{ item.ps_ratio }}</td>
+                            <td>{{ item.ps_ratio_percentile }}</td>
+                            <td>{{ item.ev_to_ebitda }}</td>
+                            <td>{{ item.ev_to_ebitda_percentile }}</td>
+                            <td>{{ item.peg_ratio }}</td>
+                            <td>{{ item.pcf_ratio }}</td>
+                            <td>{{ item.pcf_ratio_percentile }}</td>
+                            <td>{{ item.value_level }}</td>
+                            <td>{{ item.temperature }}</td>
+                            <td>{{ item.data_source }}</td>
+                            <td>{{ item.metrics_date }}</td>
+                            <td style="min-width: 150px;">
+                                <form method="POST" action="{{ url_for('industry.toggle_status', industry_code=item.industry_code) }}" style="display:inline;">
+                                    <button type="submit" class="btn btn-sm btn-secondary mr-1" title="删除">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                                <button type="button" class="btn btn-sm btn-warning mr-1" data-toggle="modal" data-target="#editIndustryModal"
+                                    data-code="{{ item.industry_code }}" data-name="{{ item.industry_name }}" title="编辑">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="24" class="text-center text-muted">暂无行业数据</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="calculateTemperatureModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">温度计算</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <form method="POST" action="{{ url_for('industry.calculate_temperature') }}">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="calc_date">数据日期 <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" id="calc_date" name="date" required>
+                        <small class="form-text text-muted">选择要计算温度的数据日期</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="calc_data_source">数据来源</label>
+                        <select class="form-control" id="calc_data_source" name="data_source">
+                            <option value="">全部来源</option>
+                            <option value="韭圈儿">韭圈儿</option>
+                            <option value="理杏仁">理杏仁</option>
+                            <option value="baostock">baostock</option>
+                        </select>
+                        <small class="form-text text-muted">选择数据来源，不选择则计算所有来源</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="calc_rule">计算规则 <span class="text-danger">*</span></label>
+                        <select class="form-control" id="calc_rule" name="rule" required>
+                            <option value="rule1">规则1：滚动市盈率百分位×0.3 + PB百分位×0.7</option>
+                            <option value="rule2">规则2：市盈率百分位×0.3 + PB百分位×0.7</option>
+                        </select>
+                        <small class="form-text text-muted">选择温度计算规则</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-info">计算温度</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="importIndustryModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">导入行业数据</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <form method="POST" action="{{ url_for('industry.import_industry') }}" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="import_file">选择CSV文件 <span class="text-danger">*</span></label>
+                        <input type="file" class="form-control-file" id="import_file" name="file" accept=".csv" required>
+                        <small class="form-text text-muted">请上传符合格式的CSV文件，编码为UTF-8</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="import_date">数据日期 <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" id="import_date" name="date" required>
+                        <small class="form-text text-muted">选择指标数据对应的日期</small>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" name="update_existing" value="1"> 更新已存在的行业数据
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" name="update_daily_metrics" value="1" checked> 同时导入每日指标数据
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-success">导入</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addIndustryModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">新增行业</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <form method="POST" action="{{ url_for('industry.add_industry') }}">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="add_industry_code">行业代码 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="add_industry_code" name="industry_code" required maxlength="50">
+                    </div>
+                    <div class="form-group">
+                        <label for="add_industry_name">行业名称 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="add_industry_name" name="industry_name" required maxlength="100">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editIndustryModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">编辑行业</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <form method="POST" action="{{ url_for('industry.edit_industry') }}">
+                <div class="modal-body">
+                    <input type="hidden" id="edit_industry_code" name="industry_code">
+                    <div class="form-group">
+                        <label for="edit_industry_code_display">行业代码</label>
+                        <input type="text" class="form-control" id="edit_industry_code_display" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_industry_name">行业名称 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="edit_industry_name" name="industry_name" required maxlength="100">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var flashMessage = document.getElementById('flashMessage');
+    if (flashMessage) {
+        setTimeout(function() {
+            flashMessage.classList.remove('show');
+            setTimeout(function() {
+                flashMessage.remove();
+            }, 150);
+        }, 2000);
+    }
+
+    $('#editIndustryModal').on('show.bs.modal', function(event) {
+        var button = $(event.relatedTarget);
+        var code = button.data('code');
+        var name = button.data('name');
+
+        var modal = $(this);
+        modal.find('#edit_industry_code').val(code);
+        modal.find('#edit_industry_code_display').val(code);
+        modal.find('#edit_industry_name').val(name);
+    });
+});
+</script>
+{% endblock %}

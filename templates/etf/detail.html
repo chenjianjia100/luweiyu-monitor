@@ -1,0 +1,430 @@
+{% extends "base.html" %}
+
+{% block title %}ETF详情 - {{ etf.etf_name }}{% endblock %}
+
+{% block head %}
+<!-- ECharts -->
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+{% endblock %}
+
+{% block main %}
+<div class="container mt-5 pt-5">
+    <div class="mb-4 d-flex justify-content-between align-items-center">
+        <div>
+            <h2>{{ etf.etf_name }} <span class="text-muted">({{ etf.etf_code }})</span></h2>
+            {% if etf.tracking_index_code %}
+                <p class="text-muted">跟踪指数：{{ etf.tracking_index_code }}</p>
+            {% endif %}
+        </div>
+        <div class="d-flex gap-3">
+            <a href="{{ url_for('stock_index.thermometer', latest=1) }}" class="btn btn-success mr-2">
+                <i class="fas fa-arrow-left"></i> 返回温度计
+            </a>
+            {% if g.user.is_staff %}
+            <a href="{{ url_for('etf.manage_etf') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> 返回ETF列表
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if metrics %}
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0" id="metricDate">{{ metrics[0].trade_date }}</h5>
+                    <div class="form-group mb-0" style="width: 200px;">
+                        <select class="form-control" id="dateSelect">
+                            {% for m in metrics %}
+                                <option value="{{ loop.index0 }}" {% if loop.index0 == 0 %}selected{% endif %}>
+                                    {{ m.trade_date }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-2">
+                            <span class="text-muted">开盘:</span> <strong id="metricOpen">{{ metrics[0].open_price if metrics[0].open_price is not none else '-' }}</strong>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <span class="text-muted">最高:</span> <strong id="metricHigh">{{ metrics[0].high_price if metrics[0].high_price is not none else '-' }}</strong>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <span class="text-muted">最低:</span> <strong id="metricLow">{{ metrics[0].low_price if metrics[0].low_price is not none else '-' }}</strong>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <span class="text-muted">收盘:</span> <strong id="metricClose">{{ metrics[0].close_price if metrics[0].close_price is not none else '-' }}</strong>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <span class="text-muted">涨跌幅:</span> <strong id="metricChange">{{ metrics[0].daily_change_percent if metrics[0].daily_change_percent is not none else '-' }}%</strong>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <span class="text-muted">成交量:</span> <strong id="metricVolume">
+                                {% if metrics[0].volume is not none %}
+                                    {{ (metrics[0].volume / 1000000)|round(2) }}万手
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </strong>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <span class="text-muted">成交额:</span> <strong id="metricAmount">
+                                {% if metrics[0].trading_volume is not none %}
+                                    {{ (metrics[0].trading_volume / 100000000)|round(3) }}亿元
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </strong>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <span class="text-muted">换手率:</span> <strong id="metricTurnover">{{ metrics[0].turnover_rate if metrics[0].turnover_rate is not none else '-' }}%</strong>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <span class="text-muted">PE-TTM:</span> <strong id="metricPe">{{ metrics[0].pe_ttm if metrics[0].pe_ttm is not none else '-' }}</strong>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <span class="text-muted">PB:</span> <strong id="metricPb">{{ metrics[0].pb if metrics[0].pb is not none else '-' }}</strong>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <span class="text-muted">PE百分位:</span> <strong id="metricPePercentile">{{ metrics[0].pe_percentile_5y if metrics[0].pe_percentile_5y is not none else '-' }}%</strong>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <span class="text-muted">股息率:</span> <strong id="metricDividend">{{ metrics[0].dividend_yield if metrics[0].dividend_yield is not none else '-' }}%</strong>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <span class="text-muted">近1月收益:</span> <strong id="metricReturn1m">{{ metrics[0].return_1m if metrics[0].return_1m is not none else '-' }}%</strong>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <span class="text-muted">近3月收益:</span> <strong id="metricReturn3m">{{ metrics[0].return_3m if metrics[0].return_3m is not none else '-' }}%</strong>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <span class="text-muted">近1年收益:</span> <strong id="metricReturn1y">{{ metrics[0].return_1y if metrics[0].return_1y is not none else '-' }}%</strong>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <span class="text-muted">近1年回撤:</span> <strong id="metricMaxDrawdown">{{ metrics[0].max_drawdown_1y if metrics[0].max_drawdown_1y is not none else '-' }}%</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">K线图</h5>
+                </div>
+                <div class="card-body">
+                    <div id="klineChart" style="width: 100%; height: 400px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">成交量</h5>
+                </div>
+                <div class="card-body">
+                    <div id="volumeChart" style="width: 100%; height: 400px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">换手率</h5>
+                </div>
+                <div class="card-body">
+                    <div id="turnoverChart" style="width: 100%; height: 300px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <div class="alert alert-warning">
+        暂无日频数据，请先拉取数据。
+        <a href="{{ url_for('etf.manage_etf') }}" class="alert-link">返回ETF管理</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if metrics %}
+<script>
+const metricsData = {{ metrics | tojson | safe }};
+
+document.addEventListener('DOMContentLoaded', function() {
+    const klineChart = echarts.init(document.getElementById('klineChart'));
+    const volumeChart = echarts.init(document.getElementById('volumeChart'));
+    const turnoverChart = echarts.init(document.getElementById('turnoverChart'));
+
+    const dates = metricsData.map(m => m.trade_date).reverse();
+    const volumes = metricsData.map(m => m.volume).reverse();
+    const turnovers = metricsData.map(m => m.turnover_rate).reverse();
+    const klineData = metricsData.map(m => [
+        m.open_price,
+        m.close_price,
+        m.low_price,
+        m.high_price
+    ]).reverse();
+    
+    // K线图配置
+    const klineOption = {
+        tooltip: {
+            trigger: 'axis',
+            formatter: function(params) {
+                const data = params[0];
+                if (!data) return '';
+                // 找到对应的原始数据
+                const reversedIndex = data.dataIndex;
+                const originalIndex = metricsData.length - 1 - reversedIndex;
+                const metric = metricsData[originalIndex];
+                
+                return `${data.name}<br/>
+                    开盘: ${metric.open_price !== null ? metric.open_price : '-'}<br/>
+                    收盘: ${metric.close_price !== null ? metric.close_price : '-'}<br/>
+                    最低: ${metric.low_price !== null ? metric.low_price : '-'}<br/>
+                    最高: ${metric.high_price !== null ? metric.high_price : '-'}`;
+            }
+        },
+        grid: {
+            left: '3%',
+            right: '4%',
+            bottom: '3%',
+            containLabel: true
+        },
+        xAxis: {
+            type: 'category',
+            data: dates,
+            axisLabel: {
+                rotate: 45,
+                interval: Math.floor(dates.length / 10)
+            }
+        },
+        yAxis: {
+            type: 'value',
+            scale: true
+        },
+        series: [{
+            type: 'candlestick',
+            data: klineData,
+            itemStyle: {
+                color: '#ec0000',
+                color0: '#00da3c',
+                borderColor: '#8A0000',
+                borderColor0: '#008F28'
+            }
+        }]
+    };
+    
+    // 成交量图配置
+    const volumeOption = {
+        tooltip: {
+            trigger: 'axis',
+            formatter: function(params) {
+                const data = params[0];
+                if (!data) return '';
+                // 找到对应的原始数据
+                const reversedIndex = data.dataIndex;
+                const originalIndex = metricsData.length - 1 - reversedIndex;
+                const metric = metricsData[originalIndex];
+                
+                return `${data.name}<br/>成交量: ${metric.volume !== null ? (metric.volume / 1000000).toFixed(2) + '万手' : '-'}`;
+            }
+        },
+        grid: {
+            left: '3%',
+            right: '4%',
+            bottom: '3%',
+            containLabel: true
+        },
+        xAxis: {
+            type: 'category',
+            data: dates,
+            axisLabel: {
+                rotate: 45,
+                interval: Math.floor(dates.length / 10)
+            }
+        },
+        yAxis: {
+            type: 'value',
+            axisLabel: {
+                formatter: function(value) {
+                    if (value >= 100000000) {
+                        return (value / 100000000).toFixed(1) + '亿';
+                    } else if (value >= 10000) {
+                        return (value / 10000).toFixed(1) + '万';
+                    }
+                    return value;
+                }
+            }
+        },
+        series: [{
+            name: '成交量',
+            type: 'bar',
+            data: volumes,
+            itemStyle: {
+                color: function(params) {
+                    const index = params.dataIndex;
+                    const originalIndex = klineData.length - 1 - index;
+                    const data = klineData[originalIndex];
+                    return data[1] >= data[0] ? '#ec0000' : '#00da3c';
+                }
+            }
+        }]
+    };
+
+    // 换手率折线图配置
+    const turnoverOption = {
+        tooltip: {
+            trigger: 'axis',
+            formatter: function(params) {
+                const data = params[0];
+                if (!data) return '';
+                const reversedIndex = data.dataIndex;
+                const originalIndex = metricsData.length - 1 - reversedIndex;
+                const metric = metricsData[originalIndex];
+
+                return `${data.name}<br/>换手率: ${metric.turnover_rate !== null ? metric.turnover_rate : '-'}%`;
+            }
+        },
+        grid: {
+            left: '3%',
+            right: '4%',
+            bottom: '3%',
+            containLabel: true
+        },
+        xAxis: {
+            type: 'category',
+            data: dates,
+            axisLabel: {
+                rotate: 45,
+                interval: Math.floor(dates.length / 10)
+            }
+        },
+        yAxis: {
+            type: 'value',
+            axisLabel: {
+                formatter: function(value) {
+                    return value.toFixed(2) + '%';
+                }
+            }
+        },
+        series: [{
+            name: '换手率',
+            type: 'line',
+            data: turnovers,
+            smooth: true,
+            lineStyle: {
+                width: 2
+            },
+            itemStyle: {
+                color: '#5470c6'
+            },
+            areaStyle: {
+                color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                    { offset: 0, color: 'rgba(84, 112, 198, 0.5)' },
+                    { offset: 1, color: 'rgba(84, 112, 198, 0.1)' }
+                ])
+            }
+        }]
+    };
+
+    klineChart.setOption(klineOption);
+    volumeChart.setOption(volumeOption);
+    turnoverChart.setOption(turnoverOption);
+
+    window.addEventListener('resize', function() {
+        klineChart.resize();
+        volumeChart.resize();
+        turnoverChart.resize();
+    });
+    
+    function updateMetricsByIndex(originalIndex) {
+        const metric = metricsData[originalIndex];
+        
+        document.getElementById('metricDate').textContent = metric.trade_date;
+        document.getElementById('metricOpen').textContent = metric.open_price !== null ? metric.open_price : '-';
+        document.getElementById('metricHigh').textContent = metric.high_price !== null ? metric.high_price : '-';
+        document.getElementById('metricLow').textContent = metric.low_price !== null ? metric.low_price : '-';
+        document.getElementById('metricClose').textContent = metric.close_price !== null ? metric.close_price : '-';
+        document.getElementById('metricChange').textContent = (metric.daily_change_percent !== null ? metric.daily_change_percent : '-') + '%';
+        document.getElementById('metricVolume').textContent = metric.volume !== null ? (metric.volume / 1000000).toFixed(2) + '万手' : '-';
+        document.getElementById('metricAmount').textContent = metric.trading_volume !== null ? (metric.trading_volume / 100000000).toFixed(3) + '亿元' : '-';
+        document.getElementById('metricTurnover').textContent = (metric.turnover_rate !== null ? metric.turnover_rate : '-') + '%';
+        document.getElementById('metricPe').textContent = metric.pe_ttm !== null ? metric.pe_ttm : '-';
+        document.getElementById('metricPb').textContent = metric.pb !== null ? metric.pb : '-';
+        document.getElementById('metricPePercentile').textContent = (metric.pe_percentile_5y !== null ? metric.pe_percentile_5y : '-') + '%';
+        document.getElementById('metricDividend').textContent = (metric.dividend_yield !== null ? metric.dividend_yield : '-') + '%';
+        document.getElementById('metricReturn1m').textContent = (metric.return_1m !== null ? metric.return_1m : '-') + '%';
+        document.getElementById('metricReturn3m').textContent = (metric.return_3m !== null ? metric.return_3m : '-') + '%';
+        document.getElementById('metricReturn1y').textContent = (metric.return_1y !== null ? metric.return_1y : '-') + '%';
+        document.getElementById('metricMaxDrawdown').textContent = (metric.max_drawdown_1y !== null ? metric.max_drawdown_1y : '-') + '%';
+    }
+    
+    function highlightByIndex(reversedIndex) {
+        klineChart.dispatchAction({
+            type: 'downplay',
+            seriesIndex: 0
+        });
+        klineChart.dispatchAction({
+            type: 'highlight',
+            seriesIndex: 0,
+            dataIndex: reversedIndex
+        });
+        volumeChart.dispatchAction({
+            type: 'downplay',
+            seriesIndex: 0
+        });
+        volumeChart.dispatchAction({
+            type: 'highlight',
+            seriesIndex: 0,
+            dataIndex: reversedIndex
+        });
+        turnoverChart.dispatchAction({
+            type: 'downplay',
+            seriesIndex: 0
+        });
+        turnoverChart.dispatchAction({
+            type: 'highlight',
+            seriesIndex: 0,
+            dataIndex: reversedIndex
+        });
+    }
+
+    function handleChartClick(params) {
+        const reversedIndex = params.dataIndex;
+        const originalIndex = metricsData.length - 1 - reversedIndex;
+
+        document.getElementById('dateSelect').value = originalIndex;
+        updateMetricsByIndex(originalIndex);
+        highlightByIndex(reversedIndex);
+    }
+
+    klineChart.on('click', handleChartClick);
+    volumeChart.on('click', handleChartClick);
+    turnoverChart.on('click', handleChartClick);
+    
+    document.getElementById('dateSelect').addEventListener('change', function() {
+        const originalIndex = parseInt(this.value);
+        updateMetricsByIndex(originalIndex);
+        
+        const reversedIndex = metricsData.length - 1 - originalIndex;
+        highlightByIndex(reversedIndex);
+    });
+});
+</script>
+{% endif %}
+{% endblock %}

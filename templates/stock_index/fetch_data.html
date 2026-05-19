@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+
+{% block title %}拉取指数数据{% endblock %}
+
+{% block head %}
+<style>
+    .textarea-input {
+        min-height: 300px;
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 0.375rem;
+        resize: none;
+        font-family: inherit;
+        line-height: 1.5;
+    }
+    .textarea-input:focus {
+        border-color: #4a90e2;
+        box-shadow: 0 4px 12px rgba(74,144,226,0.15);
+        outline: none;
+    }
+    .textarea-output {
+        min-height: 500px;
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 0.375rem;
+        resize: none;
+        font-family: inherit;
+        line-height: 1.5;
+    }
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="container mt-5 pt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>拉取指数数据</h2>
+        <a href="{{ url_for('stock_index.manage_stock_index') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> 返回
+        </a>
+    </div>
+
+    <div class="form-group">
+        <label for="inputText">输入数据：</label>
+        <textarea class="form-control textarea-input" id="inputText" placeholder="请输入需要处理的文本数据..."></textarea>
+    </div>
+
+    <div class="mb-4 d-flex align-items-center">
+        <label for="llmModel" class="mr-2 mb-0">选择大模型：</label>
+        <select name="llm_model" id="llmModel" class="form-control mr-3" style="max-width: 200px;">
+            {% for llm in llms %}
+            <option value="{{ llm.id }}" data-name="{{ llm.name }}" data-base-url="{{ llm.base_url }}" 
+                    data-api-key="{{ llm.api_key }}" data-request-type="{{ llm.request_type }}" 
+                    data-max-tokens="{{ llm.max_tokens }}"
+                    {% if llm.default %}selected{% endif %}>
+                {{ llm.label }}
+            </option>
+            {% endfor %}
+        </select>
+        <button type="button" id="extractBtn" class="btn btn-primary">
+            <i class="fas fa-search"></i> 提取信息
+        </button>
+    </div>
+
+    <div class="form-group">
+        <label for="outputText">提取结果：</label>
+        <textarea class="form-control textarea-output" id="outputText" placeholder="提取后的信息将显示在这里..."></textarea>
+    </div>
+
+    <div class="mb-4 d-flex align-items-center">
+        <button type="button" id="formatBtn" class="btn btn-success mr-2">
+            <i class="fas fa-code"></i> Json格式化
+        </button>
+    </div>
+    <div class="mb-4 d-flex align-items-center">
+        <label for="dataDate" class="mr-2 mb-0">选择数据日期：</label>
+        <input type="date" class="form-control mr-3" id="dataDate" name="date" style="width: auto;">
+        <label for="dataSource" class="mr-2 mb-0">数据来源：</label>
+        <select name="data_source" id="dataSource" class="form-control mr-3" style="max-width: 150px;">
+            <option value="0">韭圈儿</option>
+            <option value="1">理杏仁</option>
+            <option value="2">baostock</option>
+            <option value="3">手动上传</option>
+            <option value="4">系统计算</option>
+        </select>
+        <button type="button" id="saveBtn" class="btn btn-primary mr-2">
+            <i class="fas fa-save"></i> 保存到数据库
+        </button>
+        <a href="{{ url_for('stock_index.manage_stock_index') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> 返回
+        </a>
+    </div>
+</div>
+
+<script>
+function formatJsonFromMarkdown(text, indent) {
+    indent = indent || 2;
+    
+    var codeBlockMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+    if (codeBlockMatch && codeBlockMatch[1]) {
+        try {
+            var jsonContent = codeBlockMatch[1].trim();
+            var parsed = JSON.parse(jsonContent);
+            return JSON.stringify(parsed, null, indent);
+        } catch (e) {
+            return codeBlockMatch[1].trim();
+        }
+    }
+    return null;
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    var extractBtn = document.getElementById('extractBtn');
+    var saveBtn = document.getElementById('saveBtn');
+    var formatBtn = document.getElementById('formatBtn');
+    var llmModel = document.getElementById('llmModel');
+    var inputText = document.getElementById('inputText');
+    var outputText = document.getElementById('outputText');
+
+    extractBtn.addEventListener('click', async function() {
+        var input = inputText.value.trim();
+        if (!input) {
+            alert('请输入需要处理的文本数据');
+            return;
+        }
+        
+        var selectedOption = llmModel.options[llmModel.selectedIndex];
+        var modelName = selectedOption.dataset.name;
+        var baseUrl = selectedOption.dataset.baseUrl;
+        var apiKey = selectedOption.dataset.apiKey;
+        var requestType = selectedOption.dataset.requestType;
+        var maxTokens = selectedOption.dataset.maxTokens;
+        
+        console.log('[DEBUG] 准备调用提取接口:');
+        console.log('  input:', input.length > 50 ? input.substring(0, 50) + '...' : input);
+        console.log('  modelName:', modelName);
+        console.log('  baseUrl:', baseUrl);
+        console.log('  requestType:', requestType);
+        console.log('  maxTokens:', maxTokens);
+        
+        if (!modelName || !baseUrl || !apiKey) {
+            alert('请选择一个有效的模型');
+            return;
+        }
+        
+        var formData = new FormData();
+        formData.append('input_text', input);
+        formData.append('llm_name', modelName);
+        formData.append('llm_base_url', baseUrl);
+        formData.append('llm_api_key', apiKey);
+        formData.append('llm_request_type', requestType);
+        formData.append('llm_max_tokens', maxTokens);
+        
+        outputText.value = '正在提取信息...';
+        
+        try {
+            console.log('[DEBUG] 发送请求到 /stock_index/extract');
+            const response = await fetch('/stock_index/extract', {
+                method: 'POST',
+                body: formData
+            });
+            
+            console.log('[DEBUG] 响应状态:', response.status);
+            
+            if (!response.ok) {
+                throw new Error('HTTP error ' + response.status);
+            }
+            
+            const reader = response.body.getReader();
+            outputText.value = '';
+            
+            while (true) {
+                const {done, value} = await reader.read();
+                if (done) break;
+                const text = new TextDecoder().decode(value);
+                console.log('[DEBUG] 收到数据:', text);
+                outputText.value += text;
+            }
+            
+            console.log('[DEBUG] 提取完成');
+        } catch (error) {
+            console.error('[ERROR] 提取失败:', error);
+            outputText.value = '提取失败：' + error.message;
+        }
+    });
+
+    formatBtn.addEventListener('click', function() {
+        var output = outputText.value.trim();
+        if (!output) {
+            alert('没有可格式化的数据');
+            return;
+        }
+        
+        var result = formatJsonFromMarkdown(output);
+        if (result !== null) {
+            outputText.value = result;
+        } else {
+            alert('未找到代码块标记（```），无法格式化');
+        }
+    });
+
+    saveBtn.addEventListener('click', async function() {
+        var output = outputText.value.trim();
+        if (!output) {
+            alert('没有可保存的数据');
+            return;
+        }
+        
+        var dataDate = document.getElementById('dataDate').value;
+        if (!dataDate) {
+            alert('请选择数据日期');
+            return;
+        }
+
+        var dataSource = document.getElementById('dataSource').value;
+        
+        var jsonData;
+        try {
+            jsonData = JSON.parse(output);
+        } catch (e) {
+            alert('数据格式不正确，请确保是有效的JSON格式');
+            return;
+        }
+        
+        if (!Array.isArray(jsonData)) {
+            alert('数据必须是JSON数组格式');
+            return;
+        }
+        
+        if (!confirm('确定要保存 ' + jsonData.length + ' 条指数数据到数据库吗？')) {
+            return;
+        }
+        
+        try {
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 保存中...';
+            
+            const response = await fetch('/stock_index/import_json', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    data: jsonData,
+                    date: dataDate,
+                    data_source: dataSource
+                })
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                alert(result.message);
+            } else {
+                alert('保存失败：' + result.message);
+            }
+        } catch (error) {
+            console.error('[ERROR] 保存失败:', error);
+            alert('保存失败：' + error.message);
+        } finally {
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = '<i class="fas fa-save"></i> 保存到数据库';
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+
+{% block title %}模型管理{% endblock %}
+
+{% block head %}
+<style>
+    .status-badge {
+        font-size: 0.75rem;
+    }
+
+    #flashMessage {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 9999;
+        min-width: 300px;
+        max-width: 600px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .table-container {
+        max-height: 70vh;
+        overflow-y: auto;
+    }
+    .table-container thead th {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background-color: #343a40;
+        color: white;
+    }
+    .table-container table {
+        margin-bottom: 0;
+    }
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="container-fluid mt-5 pt-5 px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">模型管理</h2>
+        <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#addLLMModal">
+            <i class="fas fa-plus"></i> 新增模型
+        </button>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="alert alert-info alert-dismissible fade show" role="alert" id="flashMessage">
+                {% for message in messages %}
+                    <p class="mb-0">{{ message }}</p>
+                {% endfor %}
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-container table-responsive">
+                <table class="table table-hover">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>序号</th>
+                            <th>模型名称</th>
+                            <th>显示标签</th>
+                            <th>类型</th>
+                            <th>请求类型</th>
+                            <th>API地址</th>
+                            <th>Token限值</th>
+                            <th>默认</th>
+                            <th>备注</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in llms %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ item.name }}</td>
+                            <td>{{ item.label }}</td>
+                            <td>{{ item.type }}</td>
+                            <td>{{ item.request_type }}</td>
+                            <td>{{ item.base_url if item.base_url else item.api_url }}</td>
+                            <td>{{ item.max_tokens if item.max_tokens else 5000 }}</td>
+                            <td>
+                                {% if item.default %}
+                                    <span class="badge badge-success">是</span>
+                                {% else %}
+                                    <span class="badge badge-secondary">否</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ item.remark }}</td>
+                            <td>
+                                <button type="button" class="btn btn-sm btn-warning mr-1" data-toggle="modal" data-target="#editLLMModal"
+                                    data-id="{{ item.id }}" data-name="{{ item.name }}" data-label="{{ item.label }}"
+                                    data-type="{{ item.type }}" data-request-type="{{ item.request_type }}"
+                                    data-api-url="{{ item.api_url }}" data-api-key="{{ item.api_key }}"
+                                    data-base-url="{{ item.base_url }}" data-max-tokens="{{ item.max_tokens }}"
+                                    data-default="{{ item.default }}" data-remark="{{ item.remark }}">
+                                    编辑
+                                </button>
+                                <form method="POST" action="{{ url_for('llm.delete_llm', llm_id=item.id) }}" style="display:inline;">
+                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('确定删除该模型？')">删除</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="10" class="text-center text-muted">暂无模型数据</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addLLMModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">新增模型</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <form method="POST" action="{{ url_for('llm.add_llm') }}">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="add_name">模型名称 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="add_name" name="name" required maxlength="100">
+                            </div>
+                            <div class="form-group">
+                                <label for="add_label">显示标签 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="add_label" name="label" required maxlength="100">
+                            </div>
+                            <div class="form-group">
+                                <label for="add_type">类型 <span class="text-danger">*</span></label>
+                                <select class="form-control" id="add_type" name="type" required>
+                                    <option value="chat">chat</option>
+                                    <option value="completion">completion</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="add_request_type">请求类型 <span class="text-danger">*</span></label>
+                                <select class="form-control" id="add_request_type" name="request_type" required>
+                                    <option value="openai">openai</option>
+                                    <option value="ark">ark</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" name="default" value="1"> 设置为默认模型
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="add_api_url">API地址</label>
+                                <input type="url" class="form-control" id="add_api_url" name="api_url" maxlength="500" placeholder="如: https://api.openai.com/v1">
+                            </div>
+                            <div class="form-group">
+                                <label for="add_api_key">API密钥 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="add_api_key" name="api_key" required maxlength="500">
+                            </div>
+                            <div class="form-group">
+                                <label for="add_max_tokens">最大Token数</label>
+                                <input type="number" class="form-control" id="add_max_tokens" name="max_tokens" value="5000" min="1" max="100000">
+                            </div>
+                            <div class="form-group">
+                                <label for="add_base_url">Base URL</label>
+                                <input type="url" class="form-control" id="add_base_url" name="base_url" maxlength="500" placeholder="如: https://api.chatanywhere.com.cn">
+                            </div>
+                            <div class="form-group">
+                                <label for="add_remark">备注</label>
+                                <textarea class="form-control" id="add_remark" name="remark" rows="4"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editLLMModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">编辑模型</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <form method="POST" action="{{ url_for('llm.edit_llm') }}">
+                <div class="modal-body">
+                    <input type="hidden" id="edit_id" name="id">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="edit_name">模型名称 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="edit_name" name="name" required maxlength="100">
+                            </div>
+                            <div class="form-group">
+                                <label for="edit_label">显示标签 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="edit_label" name="label" required maxlength="100">
+                            </div>
+                            <div class="form-group">
+                                <label for="edit_type">类型 <span class="text-danger">*</span></label>
+                                <select class="form-control" id="edit_type" name="type" required>
+                                    <option value="chat">chat</option>
+                                    <option value="completion">completion</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit_request_type">请求类型 <span class="text-danger">*</span></label>
+                                <select class="form-control" id="edit_request_type" name="request_type" required>
+                                    <option value="openai">openai</option>
+                                    <option value="ark">ark</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="edit_default" name="default" value="1"> 设置为默认模型
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="edit_api_url">API地址</label>
+                                <input type="url" class="form-control" id="edit_api_url" name="api_url" maxlength="500">
+                            </div>
+                            <div class="form-group">
+                                <label for="edit_api_key">API密钥 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="edit_api_key" name="api_key" required maxlength="500">
+                            </div>
+                            <div class="form-group">
+                                <label for="edit_max_tokens">最大Token数</label>
+                                <input type="number" class="form-control" id="edit_max_tokens" name="max_tokens" value="5000" min="1" max="100000">
+                            </div>
+                            <div class="form-group">
+                                <label for="edit_base_url">Base URL</label>
+                                <input type="url" class="form-control" id="edit_base_url" name="base_url" maxlength="500">
+                            </div>
+                            <div class="form-group">
+                                <label for="edit_remark">备注</label>
+                                <textarea class="form-control" id="edit_remark" name="remark" rows="4"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var flashMessage = document.getElementById('flashMessage');
+    if (flashMessage) {
+        setTimeout(function() {
+            flashMessage.classList.remove('show');
+            setTimeout(function() {
+                flashMessage.remove();
+            }, 150);
+        }, 2000);
+    }
+
+    $('#editLLMModal').on('show.bs.modal', function(event) {
+        var button = $(event.relatedTarget);
+        var modal = $(this);
+        
+        modal.find('#edit_id').val(button.data('id'));
+        modal.find('#edit_name').val(button.data('name'));
+        modal.find('#edit_label').val(button.data('label'));
+        modal.find('#edit_type').val(button.data('type'));
+        modal.find('#edit_request_type').val(button.data('request-type'));
+        modal.find('#edit_api_url').val(button.data('api-url'));
+        modal.find('#edit_api_key').val(button.data('api-key'));
+        modal.find('#edit_base_url').val(button.data('base-url'));
+        modal.find('#edit_max_tokens').val(button.data('max-tokens') || 5000);
+        var isDefault = button.data('default');
+        modal.find('#edit_default').prop('checked', isDefault === true || isDefault === 'true' || isDefault === 1 || isDefault === '1');
+        modal.find('#edit_remark').val(button.data('remark'));
+    });
+});
+</script>
+{% endblock %}

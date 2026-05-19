@@ -1,0 +1,92 @@
+/*body {*/
+/*    font-family: Arial, sans-serif;*/
+/*    background-image: url("../images/Background.png");*/
+/*    background-size: cover;*/
+/*    margin: 0;*/
+/*    padding: 0;*/
+/*}*/
+
+/*h2 {*/
+/*    text-align: center;*/
+/*    font-weight: bold;*/
+/*}*/
+
+
+/*form {*/
+/*    max-width: 400px;*/
+/*    margin-left: 50%;*/
+/*    margin-top: 100px;*/
+/*    padding: 20px;*/
+/*    background: #fff;*/
+/*    border-radius: 8px;*/
+/*    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);*/
+/*}*/
+
+/*form div {*/
+/*    margin-bottom: 10px;*/
+/*}*/
+
+/*label {*/
+/*    display: block;*/
+/*    font-weight: bold;*/
+/*}*/
+
+/*input[type="text"],*/
+/*input[type="email"],*/
+/*input[type="password"] {*/
+/*    width: 100%;*/
+/*    padding: 10px;*/
+/*    border: 1px solid #ddd;*/
+/*    border-radius: 5px;*/
+/*    box-sizing: border-box;*/
+/*}*/
+/*button[type="submit"] {*/
+/*    border-radius: 24px;*/
+/*    width: 240px;*/
+/*    height: 48px;*/
+/*    margin: 0 auto;*/
+/*}*/
+
+/*.main{*/
+/*    background: transparent;*/
+/*    !*width: 730px;*!*/
+/*    overflow: hidden;*/
+/*    margin: 0 auto;*/
+/*}*/
+
+/*.form-group {*/
+/*    display: flex;*/
+/*    flex-direction: column;*/
+/*    margin-bottom: 10px;*/
+/*}*/
+
+/*.form-group label {*/
+/*    margin-bottom: 5px;*/
+/*    align-self: flex-start;*/
+/*}*/
+
+.form-group label.required::before {
+    content: "*";
+    color: red;
+    margin-left: 5px;
+    display: inline;
+}
+
+/*.form-group.verification-group {*/
+/*    flex-direction: row;*/
+/*    align-items: center;*/
+/*}*/
+
+/*.form-group.verification-group label {*/
+/*    margin-right: 10px;*/
+/*}*/
+
+/*.form-group.verification-group button {*/
+/*    margin-left: 10px;*/
+/*    width: 30%;*/
+/*}*/
+
+/*.form-row {*/
+/*    flex-direction: row;*/
+/*    align-items: center;*/
+/*}*/

@@ -1,0 +1,711 @@
+{% extends "base.html" %}
+
+{% block title %}股市指数温度计{% endblock %}
+
+{% block head %}
+<style>
+    .thermometer-card {
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 12px;
+        padding: 16px 20px;
+        background: #fff;
+    }
+    .index-name {
+        font-size: 16px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 4px;
+    }
+    .index-code {
+        font-size: 12px;
+        color: #999;
+    }
+    .exchange-badge {
+        font-size: 11px;
+        color: #666;
+        background-color: #f0f0f0;
+        padding: 2px 6px;
+        border-radius: 4px;
+    }
+    .temp-display {
+        font-size: 24px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .temp-cold {
+        color: #2196F3;
+    }
+    .temp-cool {
+        color: #4CAF50;
+    }
+    .temp-warm {
+        color: #FF9800;
+    }
+    .temp-hot {
+        color: #F44336;
+    }
+    .temp-arrow {
+        font-size: 14px;
+        margin-left: 2px;
+    }
+    .metric-value {
+        font-size: 15px;
+        font-weight: 500;
+        color: #F44336;
+    }
+    .metric-label {
+        font-size: 12px;
+        color: #999;
+        margin-bottom: 4px;
+        text-align: center;
+    }
+    .value-very-low {
+        color: #2196F3;
+        background-color: #E3F2FD;
+        padding: 4px 12px;
+        border-radius: 12px;
+    }
+    .value-low {
+        color: #4CAF50;
+        background-color: #E8F5E9;
+        padding: 4px 12px;
+        border-radius: 12px;
+    }
+    .value-medium {
+        color: #FF9800;
+        background-color: #FFF3E0;
+        padding: 4px 12px;
+        border-radius: 12px;
+    }
+    .value-high {
+        color: #FF5722;
+        background-color: #FFEBEE;
+        padding: 4px 12px;
+        border-radius: 12px;
+    }
+    .value-very-high {
+        color: #F44336;
+        background-color: #FFEBEE;
+        padding: 4px 12px;
+        border-radius: 12px;
+    }
+    .value-border.value-very-low {
+        color: #2196F3;
+        border-color: #2196F3;
+    }
+    .value-border.value-low {
+        color: #4CAF50;
+        border-color: #4CAF50;
+    }
+    .value-border.value-medium {
+        color: #FF9800;
+        border-color: #FF9800;
+    }
+    .value-border.value-high {
+        color: #FF5722;
+        border-color: #FF5722;
+    }
+    .value-border.value-very-high {
+        color: #F44336;
+        border-color: #F44336;
+    }
+    .filter-bar {
+        background: #fff;
+        padding: 16px 20px;
+        border-radius: 12px;
+        margin-bottom: 16px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .section-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 16px;
+    }
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #999;
+    }
+    .empty-state i {
+        font-size: 48px;
+        margin-bottom: 16px;
+        color: #ddd;
+    }
+    .cart-toggle-btn {
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        z-index: 1000;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background-color: #2196F3;
+        color: white;
+        border: none;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+    }
+    .cart-count {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background-color: #F44336;
+        color: white;
+        border-radius: 50%;
+        width: 22px;
+        height: 22px;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+    }
+    .cart-panel {
+        position: fixed;
+        top: 80px;
+        right: 80px;
+        bottom: 20px;
+        width: 380px;
+        background-color: white;
+        border-radius: 12px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        z-index: 999;
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    .cart-panel.active {
+        display: flex;
+    }
+    .cart-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background-color: #f8f9fa;
+    }
+    .cart-header h5 {
+        margin: 0;
+        font-weight: 600;
+    }
+    .cart-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 12px;
+    }
+    .cart-item {
+        padding: 12px;
+        border: 1px solid #eee;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        background-color: #fafafa;
+    }
+    .cart-item-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+    }
+    .cart-item-name {
+        font-weight: 600;
+        font-size: 14px;
+        color: #333;
+    }
+    .cart-item-remove {
+        background: none;
+        border: none;
+        color: #999;
+        cursor: pointer;
+        padding: 4px;
+    }
+    .cart-item-remove:hover {
+        color: #F44336;
+    }
+    .cart-item-info {
+        font-size: 12px;
+        color: #666;
+        line-height: 1.6;
+    }
+    .cart-item-info div {
+        display: flex;
+        gap: 8px;
+    }
+    .cart-item-info span:first-child {
+        min-width: 70px;
+        color: #999;
+    }
+    .cart-footer {
+        padding: 12px 20px;
+        border-top: 1px solid #eee;
+        background-color: #f8f9fa;
+    }
+    .copy-all-btn {
+        width: 100%;
+        padding: 10px;
+        background-color: #4CAF50;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+    .copy-all-btn:hover {
+        background-color: #43A047;
+    }
+    .copy-all-btn:disabled {
+        background-color: #ccc;
+        cursor: not-allowed;
+    }
+    .clear-cart-btn {
+        width: 100%;
+        padding: 10px;
+        background-color: #f44336;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        margin-top: 10px;
+    }
+    .clear-cart-btn:hover {
+        background-color: #e53935;
+    }
+    .add-cart-btn {
+        background-color: transparent;
+        border: 1px solid #2196F3;
+        color: #2196F3;
+        padding: 4px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 12px;
+        transition: all 0.2s;
+    }
+    .add-cart-btn:hover {
+        background-color: #E3F2FD;
+    }
+    .add-cart-btn.in-cart {
+        background-color: #4CAF50;
+        color: white;
+        border-color: #4CAF50;
+    }
+    .toast {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background-color: #333;
+        color: white;
+        padding: 12px 24px;
+        border-radius: 8px;
+        z-index: 2000;
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+    .toast.show {
+        opacity: 1;
+    }
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="container mt-5 pt-5">
+    <h2 class="section-title">股市指数温度计</h2>
+
+    <div class="filter-bar">
+        <form method="GET" action="{{ url_for('stock_index.thermometer') }}" class="form-inline">
+            <div class="form-group mr-3">
+                <label for="filter_date" class="mr-2">数据日期：</label>
+                <input type="date" class="form-control" id="filter_date" name="date" value="{{ filter_date }}">
+            </div>
+            <div class="form-group mr-3">
+                <label for="filter_name" class="mr-2">指数名称/编号：</label>
+                <input type="text" class="form-control" id="filter_name" name="name" value="{{ filter_name or '' }}" placeholder="输入指数名称或编号">
+            </div>
+            <button type="submit" class="btn btn-primary mr-2">查询</button>            
+            <a href="{{ url_for('stock_index.thermometer', latest=1) }}" class="btn btn-success mr-2">最近数据</a>
+            <button type="button" class="btn btn-secondary" onclick="resetFilter()">重置</button>
+        </form>
+    </div>
+
+    <!-- 购物车切换按钮 -->
+    <button class="cart-toggle-btn" onclick="toggleCart()">
+        <i class="fas fa-shopping-cart"></i>
+        <span class="cart-count" id="cartCount">0</span>
+    </button>
+
+    <!-- 购物车面板 -->
+    <div class="cart-panel" id="cartPanel">
+        <div class="cart-header">
+            <h5><i class="fas fa-shopping-cart"></i> 我的购物车</h5>
+            <button type="button" class="close" onclick="toggleCart()" style="border:none;background:none;font-size:24px;">&times;</button>
+        </div>
+        <div class="cart-body" id="cartBody">
+            <div class="empty-state" style="padding:40px 20px;">
+                <i class="fas fa-shopping-cart"></i>
+                <p style="margin:0;">购物车是空的</p>
+            </div>
+        </div>
+        <div class="cart-footer">
+            <button class="copy-all-btn" id="copyAllBtn" onclick="copyAllToClipboard()" disabled>
+                <i class="fas fa-copy"></i> 一键复制全部
+            </button>
+            <button class="clear-cart-btn" id="clearCartBtn" onclick="clearCart()" disabled>
+                <i class="fas fa-trash"></i> 清空购物车
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast提示 -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        function resetFilter() {
+            window.location.href = "{{ url_for('stock_index.thermometer', latest=1) }}";
+        }
+
+        // 购物车数据
+        let cart = [];
+        
+        // 从localStorage加载购物车
+        function loadCart() {
+            const saved = localStorage.getItem('stockIndexCart');
+            if (saved) {
+                cart = JSON.parse(saved);
+            }
+            updateCartUI();
+            updateAllBtnStates();
+        }
+        
+        // 保存购物车到localStorage
+        function saveCart() {
+            localStorage.setItem('stockIndexCart', JSON.stringify(cart));
+        }
+        
+        // 显示Toast提示
+        function showToast(message, duration = 2000) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, duration);
+        }
+        
+        // 切换购物车面板
+        function toggleCart() {
+            const panel = document.getElementById('cartPanel');
+            panel.classList.toggle('active');
+        }
+        
+        // 添加到购物车
+        function addToCart(btn) {
+            const indexCode = btn.dataset.indexCode;
+            const indexName = btn.dataset.indexName;
+            const peTtm = btn.dataset.peTtm;
+            const peTtmPercentile = btn.dataset.peTtmPercentile;
+            const pb = btn.dataset.pb;
+            const pbRatioPercentile = btn.dataset.pbRatioPercentile;
+            const dividendYield = btn.dataset.dividendYield;
+            const dividendYieldPercentile = btn.dataset.dividendYieldPercentile;
+            const temperature = btn.dataset.temperature;
+            const valueLevel = btn.dataset.valueLevel;
+            
+            // 检查是否已在购物车中
+            const existingIndex = cart.find(item => item.indexCode === indexCode);
+            if (existingIndex) {
+                showToast('已在购物车中');
+                return;
+            }
+            
+            const cartItem = {
+                id: Date.now(),
+                indexCode: indexCode,
+                indexName: indexName,
+                peTtm: peTtm,
+                peTtmPercentile: peTtmPercentile,
+                pb: pb,
+                pbRatioPercentile: pbRatioPercentile,
+                dividendYield: dividendYield,
+                dividendYieldPercentile: dividendYieldPercentile,
+                temperature: temperature,
+                valueLevel: valueLevel,
+                etfCode: '',
+                etfName: ''
+            };
+            
+            // 查找ETF
+            fetch('/stock_index/find_etf/' + indexCode)
+                .then(function(response) {
+                    return response.json();
+                })
+                .then(function(data) {
+                    if (data.success) {
+                        cartItem.etfCode = data.etf_code;
+                        cartItem.etfName = data.etf_name;
+                    }
+                    cart.push(cartItem);
+                    saveCart();
+                    updateCartUI();
+                    updateBtnState(btn, true);
+                    showToast('已添加到购物车');
+                })
+                .catch(function(error) {
+                    console.error('查找ETF失败:', error);
+                    cart.push(cartItem);
+                    saveCart();
+                    updateCartUI();
+                    updateBtnState(btn, true);
+                    showToast('已添加到购物车');
+                });
+        }
+        
+        // 从购物车移除
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            saveCart();
+            updateCartUI();
+            updateAllBtnStates();
+            showToast('已从购物车移除');
+        }
+        
+        // 清空购物车
+        function clearCart() {
+            if (cart.length === 0) return;
+            if (!confirm('确定要清空购物车吗？')) return;
+            
+            cart = [];
+            saveCart();
+            updateCartUI();
+            updateAllBtnStates();
+            showToast('购物车已清空');
+        }
+        
+        // 更新按钮状态
+        function updateBtnState(btn, inCart) {
+            if (inCart) {
+                btn.classList.add('in-cart');
+                btn.innerHTML = '<i class="fas fa-check"></i>';
+            } else {
+                btn.classList.remove('in-cart');
+                btn.innerHTML = '<i class="fas fa-cart-plus"></i>';
+            }
+        }
+        
+        // 更新所有按钮状态
+        function updateAllBtnStates() {
+            document.querySelectorAll('.add-cart-btn').forEach(function(btn) {
+                const indexCode = btn.dataset.indexCode;
+                const inCart = cart.some(item => item.indexCode === indexCode);
+                updateBtnState(btn, inCart);
+            });
+        }
+        
+        // 更新购物车UI
+        function updateCartUI() {
+            const cartCount = document.getElementById('cartCount');
+            const cartBody = document.getElementById('cartBody');
+            const copyAllBtn = document.getElementById('copyAllBtn');
+            const clearCartBtn = document.getElementById('clearCartBtn');
+            
+            cartCount.textContent = cart.length;
+            copyAllBtn.disabled = cart.length === 0;
+            clearCartBtn.disabled = cart.length === 0;
+            
+            if (cart.length === 0) {
+                cartBody.innerHTML = `
+                    <div class="empty-state" style="padding:40px 20px;">
+                        <i class="fas fa-shopping-cart"></i>
+                        <p style="margin:0;">购物车是空的</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            cartBody.innerHTML = cart.map(function(item, index) {
+                return `
+                    <div class="cart-item">
+                        <div class="cart-item-header">
+                            <div class="cart-item-name">${index + 1}. ${item.indexName}</div>
+                            <button class="cart-item-remove" onclick="removeFromCart(${item.id})" title="移除">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="cart-item-info">
+                            <div><span>指数代码:</span><span>${item.indexCode}</span></div>
+                            <div><span>温度:</span><span>${item.temperature}°</span></div>
+                            <div><span>估值:</span><span>${item.valueLevel}</span></div>
+                            ${item.etfCode ? `<div><span>ETF代码:</span><span>${item.etfCode}</span></div>` : ''}
+                            ${item.etfName ? `<div><span>ETF名称:</span><span>${item.etfName}</span></div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // 一键复制到剪贴板
+        function copyAllToClipboard() {
+            if (cart.length === 0) return;
+            
+            const text = cart.map(function(item, index) {
+                const etfLines = [];
+                if (item.etfCode) etfLines.push(`ETF代码：${item.etfCode}`);
+                if (item.etfName) etfLines.push(`ETF名称：${item.etfName}`);
+                return `
+【${index + 1}】${item.indexName}
+指数代码：${item.indexCode}
+温度：${item.temperature}°
+估值：${item.valueLevel}
+${etfLines.join('\n')}
+                `.trim();
+            }).join('\n\n');
+            
+            navigator.clipboard.writeText(text).then(function() {
+                showToast('已复制到剪贴板');
+            }).catch(function(err) {
+                console.error('复制失败:', err);
+                showToast('复制失败，请手动复制');
+            });
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // 加载购物车
+            loadCart();
+            
+            // 查找ETF按钮
+            document.querySelectorAll('.find-etf-btn').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    var indexCode = this.dataset.indexCode;
+                    var indexName = this.dataset.indexName;
+                    var btn = this;
+                    
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 查找中...';
+                    
+                    fetch('/stock_index/find_etf/' + indexCode)
+                        .then(function(response) {
+                            return response.json();
+                        })
+                        .then(function(data) {
+                            if (data.success) {
+                                window.location.href = '/etf/detail/' + data.etf_id;
+                            } else {
+                                alert('未找到跟踪「' + indexName + '」相关指数的ETF');
+                            }
+                        })
+                        .catch(function(error) {
+                            console.error('查找ETF失败:', error);
+                            alert('查找ETF失败，请稍后重试');
+                        })
+                        .finally(function() {
+                            btn.disabled = false;
+                            btn.innerHTML = '<i class="fas fa-chart-line"></i>';
+                        });
+                });
+            });
+            
+            // 购物车按钮
+            document.querySelectorAll('.add-cart-btn').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    const indexCode = this.dataset.indexCode;
+                    const inCart = cart.some(item => item.indexCode === indexCode);
+                    if (inCart) {
+                        // 已在购物车，移除
+                        const item = cart.find(item => item.indexCode === indexCode);
+                        if (item) {
+                            removeFromCart(item.id);
+                        }
+                    } else {
+                        // 未在购物车，添加
+                        addToCart(this);
+                    }
+                });
+            });
+        });
+    </script>
+
+    {% if indexes %}
+        {% for item in indexes %}
+        <div class="thermometer-card">
+            <div class="row align-items-center">
+                <div class="col-2" style="min-width: 180px;">
+                    <div class="index-name">{{ item.index_name }}</div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <div class="index-code">{{ item.index_code }}</div>
+                        {% if item.exchange and item.exchange != '-' %}
+                        <span class="exchange-badge">{{ item.exchange }}</span>
+                        {% endif %}
+                        {% if item.value_level and item.value_level != '-' %}
+                        <span class="value-border {{ item.value_level_class }}" style="font-size:12px;padding:2px 6px;border:1px solid;">{{ item.value_level }}</span>
+                        {% else %}
+                        <span style="font-size:12px;padding:2px 6px;border:1px solid #ccc;color:#999;">暂无估值</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-2 d-flex flex-column align-items-center justify-content-center">
+                    <div class="temp-display {{ item.temp_class }}">
+                        {{ item.temperature }}{% if item.temperature != '--' %}°{% endif %}
+                        {% if item.temp_trend == 'up' and item.temperature != '--' %}
+                        <span class="temp-arrow">↑</span>
+                        {% elif item.temp_trend == 'down' and item.temperature != '--' %}
+                        <span class="temp-arrow">↓</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-2 text-center">
+                    <div class="metric-label">滚动PE</div>
+                    <div class="metric-value">{{ item.pe_ttm }}</div>
+                    <div style="font-size:12px;color:#999;">{{ item.pe_ttm_percentile }}%</div>
+                </div>
+                <div class="col-2 text-center">
+                    <div class="metric-label">PB</div>
+                    <div class="metric-value">{{ item.pb }}</div>
+                    <div style="font-size:12px;color:#999;">{{ item.pb_ratio_percentile }}%</div>
+                </div>
+                <div class="col-2 text-center">
+                    <div style="display:flex;gap:4px;justify-content:center;">
+                        <button type="button" class="btn btn-primary btn-sm find-etf-btn px-4" 
+                                data-index-code="{{ item.index_code }}"
+                                data-index-name="{{ item.index_name }}"
+                                title="查看ETF">
+                            <i class="fas fa-chart-line"></i>
+                        </button>
+                        <button type="button" class="btn btn-success btn-sm add-cart-btn px-4" 
+                                data-index-code="{{ item.index_code }}"
+                                data-index-name="{{ item.index_name }}"
+                                data-pe-ttm="{{ item.pe_ttm }}"
+                                data-pe-ttm-percentile="{{ item.pe_ttm_percentile }}"
+                                data-pb="{{ item.pb }}"
+                                data-pb-ratio-percentile="{{ item.pb_ratio_percentile }}"
+                                data-dividend-yield="{{ item.dividend_yield }}"
+                                data-dividend-yield-percentile="{{ item.dividend_yield_percentile }}"
+                                data-temperature="{{ item.temperature }}"
+                                data-value-level="{{ item.value_level }}"
+                                title="加入购物车">
+                            <i class="fas fa-cart-plus"></i>
+                        </button>
+                    </div>
+                </div>                
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <i class="fas fa-chart-line"></i>
+            <p>暂无指数数据</p>
+            <p class="small">请先添加指数信息</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

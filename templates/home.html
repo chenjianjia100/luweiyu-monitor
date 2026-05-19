@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block head %}
+    {#    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/register_login.css') }}">#}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% endblock %}
+
+{% block title %}芦苇鱼助手{% endblock %}
+
+{% block main %}
+    <!-------------------------------------
+    HEADER
+    --------------------------------------->
+    <header>
+        <div class="jumbotron jumbotron-lg jumbotron-fluid mb-0 pb-3 bg-primary position-relative"
+             style="min-height: 690px">
+            <div class="container-fluid text-white h-100">
+                <div class="d-lg-flex align-items-center justify-content-between text-center pl-lg-5">
+                    <div class="col pt-4 pb-4">
+                        <h1 class="display-3"> 芦苇鱼 </h1>
+                        <h6 class="font-weight-light mb-4">可可的日常助手</h6>
+                        {#                        <i class="fab fa-sass fa-2x text-info"></i>#}
+                        {#                        <h5 class="font-weight-light mb-4">your helpful assistant#}
+                        {#                                <i class="fab fa-sass fa-2x text-info"></i></h5>#}
+                        <a href="{{ url_for("industry.thermometer") }}"
+                           class="btn btn-lg btn-outline-white btn-round">
+                            <strong>开始体验</strong>
+                        </a>
+                    </div>
+                    <div class="col align-self-bottom align-items-right text-right h-max-380 h-xl-560 position-relative z-index-1">
+                        <img src="{{ url_for('static', filename='assets/img/demo/dashb2.png') }}"
+                             class="rounded img-fluid">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!--- END HEADER -->
+
+    <!-- Main -->
+    <div class="container pt-5 pb-5" data-aos="fade-up">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <article>
+                    <h1>产品功能介绍</h1>
+                    <p>
+                        欢迎来到我们的AI助手网站！我们的网站旨在为您提供生产生活中的各种问题解决方案。无论您是在工作中遇到了技术难题，还是在家中遇到了生活困扰，我们的AI助手都可以帮助您找到解决方案。
+                    </p>
+                    <p>
+                        此外，我们的AI助手还可以根据您的需求为您推荐相关的资源和工具，帮助您更快更方便地解决问题。无论您是工程师、家庭主妇、学生，还是创业者，我们都可以为您提供定制化的解决方案。
+                    </p>
+                    <p>
+                        无论您是在寻求技术支持，还是需要生活建议，我们的AI助手都可以为您提供帮助。让我们的AI助手成为您生产生活中的得力助手，让您的生活更加便利和高效！快来试试我们的AI助手吧，让我们一起解决各种难题！
+                    </p>
+                </article>
+            </div>
+        </div>
+    </div>
+    <!-- End Main -->
+
+
+    <!------------------------------------------
+    SUBSCRIBE
+    ------------------------------------------->
+    <div class="container pt-3 pb-5 mb-5" data-aos="fade-up">
+        <div class="pb-4 text-center">
+            <h2><span class="text-secondary font-weight-bold">申请</span>一个<strong>账号</strong></h2>
+            <p class="text-muted">
+                注册账号，获取悦享体验.
+            </p>
+        </div>
+        <form class="row justify-content-center">
+            {#            <div class="col-md-3">#}
+            {#                <input type="text" class="form-control input-round w-100 form-control-lg" placeholder="用户名*">#}
+            {#            </div>#}
+            {#            <div class="col-md-3">#}
+            {#                <input type="text" class="form-control input-round w-100 form-control-lg" placeholder="邮箱*">#}
+            {#            </div>#}
+            <div class="col-md-3">
+                <a class="btn btn-info btn-round btn-lg w-100" href="{{ url_for('auth.register_page') }}">注册</a>
+            </div>
+        </form>
+    </div>
+    <!--- END SUBSCRIBE -->
+
+    <!--------------------------------------
+    FOOTER
+    --------------------------------------->
+    <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+         x="0px" y="0px" viewbox="0 0 1440 126" style="enable-background: new 0 0 1440 126;" xml:space="preserve">
+<path class="bg-black" d="M685.6,38.8C418.7-11.1,170.2,9.9,0,30v96h1440V30C1252.7,52.2,1010,99.4,685.6,38.8z"/>
+</svg>
+    <footer class="bg-black pb-5">
+        <div class="container" style="min-height: auto">
+            <div class="row">
+                <div class="col-12 col-md mr-4">
+                    <i class="fas fa-copyright text-white"></i>
+                    <small class="d-block mt-3 text-muted">©
+                        <script>document.write(new Date().getFullYear())</script>
+                        Anchor Bootstrap UI Kit, by Sal <a target="_blank" href="https://www.wowthemes.net">@wowthemesnet</a>.
+                        License MIT.
+                    </small>
+                </div>
+                <div class="col-6 col-md">
+                    <h5 class="mb-4 text-white">Features</h5>
+                    <ul class="list-unstyled text-small">
+                        <li><a class="text-muted" href="#">Cool stuff</a></li>
+                        <li><a class="text-muted" href="#">Random feature</a></li>
+                        <li><a class="text-muted" href="#">Team feature</a></li>
+                        <li><a class="text-muted" href="#">Stuff for developers</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-md">
+                    <h5 class="mb-4 text-white">Resources</h5>
+                    <ul class="list-unstyled text-small">
+                        <li><a class="text-muted" href="#">Resource</a></li>
+                        <li><a class="text-muted" href="#">Resource name</a></li>
+                        <li><a class="text-muted" href="#">Another resource</a></li>
+                        <li><a class="text-muted" href="#">Final resource</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-md">
+                    <h5 class="mb-4 text-white">Utilities</h5>
+                    <ul class="list-unstyled text-small">
+                        <li><a class="text-muted" href="#">Business</a></li>
+                        <li><a class="text-muted" href="#">Education</a></li>
+                        <li><a class="text-muted" href="#">Government</a></li>
+                        <li><a class="text-muted" href="#">Gaming</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-md">
+                    <h5 class="mb-4 text-white">About</h5>
+                    <ul class="list-unstyled text-small">
+                        <li><a class="text-muted" href="#">Team</a></li>
+                        <li><a class="text-muted" href="#">Locations</a></li>
+                        <li><a class="text-muted" href="#">Privacy</a></li>
+                        <li><a class="text-muted" href="#">Terms</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!--- END FOOTER -->
+
+
+
+
+{% endblock %}
+

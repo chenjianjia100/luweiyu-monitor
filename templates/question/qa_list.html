@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block head %}
+    <link rel="stylesheet" href="{{ url_for('static',filename='css/qa_list.css') }}">
+{% endblock %}
+{% block title %}
+    问题列表
+{% endblock %}
+
+{% block main %}
+    <div class="jumbotron jumbotron-lg jumbotron-fluid mb-0 pb-3 position-relative bg-white">
+        <div class="container pt-5 pb-5">
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <article>
+                        <h1>看看别人在<span class="text-secondary font-weight-bold">想些什么</span></h1>
+                        <p>在这里，可以随意讨论~~</p>
+                        {% for question in questions %}
+                            <div data-aos="fade-up">
+                                <h3 class=""><a
+                                        href={{ url_for("qa.qa_detail", qa_id=question.id) }}>{{ question.title }}</a>
+                                </h3>
+                                <p class="mt-3 mb-1">{{ question.content }}</p>
+                                <p class="question-detail mt-1">
+                                    <span class="question-author">{{ question.author.username }}</span>
+                                    <span class="question-time">{{ question.create_time }}</span>
+
+                                </p>
+                                <h6 class="btn btn-outline-secondary btn-round"><a
+                                        href={{ url_for("qa.qa_detail", qa_id=question.id) }}>我想评论</a>
+                                </h6>
+                            </div>
+                            <hr>
+                            <br>
+                        {% endfor %}
+
+                    </article>
+                    <div class="form-group" style="text-align: center;" data-aos="fade-up">
+                        <a class="btn btn-secondary btn-round btn-lg" href={{ url_for("qa.qa_public_question") }}>
+                            忍不住想说...
+                        </a>
+                        <p class="mt-3">
+                            听说把我们的愿望和目标大声地表达出来，宇宙就能够接收到这些信息并帮助我们实现哦~~</p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+{% endblock %}

@@ -1,0 +1,413 @@
+{% extends "base.html" %}
+
+{% block title %}ETF日频数据{% endblock %}
+
+{% block head %}
+<style>
+    .container { max-width: 1400px; }
+    .table-responsive { font-size: 14px; }
+    .table th { white-space: nowrap; }
+    .table td { vertical-align: middle; }
+    .btn-sm { padding: 0.25rem 0.5rem; font-size: 0.875rem; }
+    .modal-body .form-group { margin-bottom: 1rem; }
+    .modal-body label { font-weight: 500; }
+    .text-muted { color: #6c757d !important; }
+    #flashMessage {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 9999;
+        min-width: 300px;
+        max-width: 600px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="container-fluid mt-5 pt-5 px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">ETF日频数据</h2>
+        <div class="btn-group">
+            <a href="{{ url_for('etf.manage_etf') }}" class="btn btn-secondary mr-2">
+                <i class="fas fa-arrow-left"></i> 返回ETF列表
+            </a>
+            <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#addDailyModal">
+                <i class="fas fa-plus"></i> 新增数据
+            </button>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="alert alert-info alert-dismissible fade show" role="alert" id="flashMessage">
+                {% for message in messages %}
+                    <p class="mb-0">{{ message }}</p>
+                {% endfor %}
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('etf.manage_etf_daily') }}" class="form-inline">
+                <div class="form-group mr-3">
+                    <label for="filter_etf" class="mr-2">ETF：</label>
+                    <select class="form-control" id="filter_etf" name="etf_id">
+                        <option value="">全部ETF</option>
+                        {% if etfs_for_select %}
+                        {% for e in etfs_for_select %}
+                            <option value="{{ e.id }}" {% if etf_id == e.id %}selected{% endif %}>{{ e.etf_code }} - {{ e.etf_name }}</option>
+                        {% endfor %}
+                        {% endif %}
+                    </select>
+                </div>
+                <div class="form-group mr-3">
+                    <label for="filter_date" class="mr-2">交易日期：</label>
+                    <input type="date" class="form-control" id="filter_date" name="trade_date" value="{{ trade_date }}">
+                </div>
+                <button type="submit" class="btn btn-primary mr-2">查询</button>
+                <a href="{{ url_for('etf.manage_etf_daily') }}" class="btn btn-secondary">重置</a>
+            </form>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover bg-white">
+            <thead class="thead-dark">
+                <tr>
+                    <th>操作</th>
+                    <th style="min-width: 120px;">交易日期</th>
+                    <th>开盘价</th>
+                    <th>最高价</th>
+                    <th>最低价</th>
+                    <th>收盘价</th>
+                    <th>前收盘价</th>
+                    <th>涨跌幅(%)</th>
+                    <th>成交量</th>
+                    <th>成交额</th>
+                    <th>换手率(%)</th>
+                    <th>复权状态</th>
+                    <th>交易状态</th>
+                    <th>滚动市销率</th>
+                    <th>滚动市现率</th>
+                    <th>是否ST</th>
+                    <th>基金规模</th>
+                    <th>IOPV</th>
+                    <th>折溢价率(%)</th>
+                    <th>PE-TTM</th>
+                    <th>PB</th>
+                    <th>PE百分位(5年)</th>
+                    <th>股息率(%)</th>
+                    <th>20日均成交额</th>
+                    <th>近1月收益(%)</th>
+                    <th>近3月收益(%)</th>
+                    <th>近1年收益(%)</th>
+                    <th>近1年最大回撤(%)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if metrics %}
+                    {% for m in metrics %}
+                    <tr>
+                        <td>
+                            <form method="POST" action="{{ url_for('etf.delete_etf_daily', metric_id=m.id) }}" style="display:inline;" onsubmit="return confirm('确定要删除这条数据吗？');">
+                                <button type="submit" class="btn btn-danger btn-sm">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                        <td style="min-width: 120px;">{{ m.trade_date }}</td>
+                        <td>{{ m.open_price if m.open_price is not none else '-' }}</td>
+                        <td>{{ m.high_price if m.high_price is not none else '-' }}</td>
+                        <td>{{ m.low_price if m.low_price is not none else '-' }}</td>
+                        <td>{{ m.close_price if m.close_price is not none else '-' }}</td>
+                        <td>{{ m.preclose_price if m.preclose_price is not none else '-' }}</td>
+                        <td>{{ m.daily_change_percent if m.daily_change_percent is not none else '-' }}</td>
+                        <td>{{ m.volume if m.volume is not none else '-' }}</td>
+                        <td>{{ m.trading_volume if m.trading_volume is not none else '-' }}</td>
+                        <td>{{ m.turnover_rate if m.turnover_rate is not none else '-' }}</td>
+                        <td>{% if m.adjustflag == 1 %}后复权{% elif m.adjustflag == 2 %}前复权{% elif m.adjustflag == 3 %}不复权{% else %}-{% endif %}</td>
+                        <td>{% if m.tradestatus == 1 %}正常交易{% elif m.tradestatus == 0 %}停牌{% else %}-{% endif %}</td>
+                        <td>{{ m.ps_ttm if m.ps_ttm is not none else '-' }}</td>
+                        <td>{{ m.pcf_ncf_ttm if m.pcf_ncf_ttm is not none else '-' }}</td>
+                        <td>{% if m.is_st == 1 %}是{% elif m.is_st == 0 %}否{% else %}-{% endif %}</td>
+                        <td>{{ m.fund_scale if m.fund_scale is not none else '-' }}</td>
+                        <td>{{ m.iopv if m.iopv is not none else '-' }}</td>
+                        <td>{{ m.premium_discount_percent if m.premium_discount_percent is not none else '-' }}</td>
+                        <td>{{ m.ttm_pe if m.ttm_pe is not none else '-' }}</td>
+                        <td>{{ m.pb_ratio if m.pb_ratio is not none else '-' }}</td>
+                        <td>{{ m.pe_percentile_5y if m.pe_percentile_5y is not none else '-' }}</td>
+                        <td>{{ m.dividend_yield if m.dividend_yield is not none else '-' }}</td>
+                        <td>{{ m.avg_volume_20d if m.avg_volume_20d is not none else '-' }}</td>
+                        <td>{{ m.return_1m if m.return_1m is not none else '-' }}</td>
+                        <td>{{ m.return_3m if m.return_3m is not none else '-' }}</td>
+                        <td>{{ m.return_1y if m.return_1y is not none else '-' }}</td>
+                        <td>{{ m.max_drawdown_1y if m.max_drawdown_1y is not none else '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="28" class="text-center text-muted">暂无数据</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="addDailyModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">新增日频数据</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <form method="POST" action="{{ url_for('etf.add_etf_daily') }}">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="etf_id">ETF <span class="text-danger">*</span></label>
+                                <select class="form-control" id="etf_id" name="etf_id" required>
+                                    <option value="">请选择ETF</option>
+                                    {% if etfs_for_select %}
+                                    {% for e in etfs_for_select %}
+                                        <option value="{{ e.id }}">{{ e.etf_code }} - {{ e.etf_name }}</option>
+                                    {% endfor %}
+                                    {% endif %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="trade_date">交易日期 <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" id="trade_date" name="trade_date" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="open_price">开盘价</label>
+                                <input type="number" step="0.001" class="form-control" id="open_price" name="open_price">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="high_price">最高价</label>
+                                <input type="number" step="0.001" class="form-control" id="high_price" name="high_price">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="low_price">最低价</label>
+                                <input type="number" step="0.001" class="form-control" id="low_price" name="low_price">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="preclose_price">前收盘价</label>
+                                <input type="number" step="0.001" class="form-control" id="preclose_price" name="preclose_price">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="volume">成交量</label>
+                                <input type="number" step="0.01" class="form-control" id="volume" name="volume">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="turnover_rate">换手率(%)</label>
+                                <input type="number" step="0.01" class="form-control" id="turnover_rate" name="turnover_rate">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="adjustflag">复权状态</label>
+                                <select class="form-control" id="adjustflag" name="adjustflag">
+                                    <option value="">请选择</option>
+                                    <option value="1">后复权</option>
+                                    <option value="2">前复权</option>
+                                    <option value="3">不复权</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="tradestatus">交易状态</label>
+                                <select class="form-control" id="tradestatus" name="tradestatus">
+                                    <option value="">请选择</option>
+                                    <option value="1">正常交易</option>
+                                    <option value="0">停牌</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="ps_ttm">滚动市销率</label>
+                                <input type="number" step="0.001" class="form-control" id="ps_ttm" name="ps_ttm">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="pcf_ncf_ttm">滚动市现率</label>
+                                <input type="number" step="0.001" class="form-control" id="pcf_ncf_ttm" name="pcf_ncf_ttm">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="is_st">是否ST</label>
+                                <select class="form-control" id="is_st" name="is_st">
+                                    <option value="">请选择</option>
+                                    <option value="1">是</option>
+                                    <option value="0">否</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="close_price">收盘价</label>
+                                <input type="number" step="0.001" class="form-control" id="close_price" name="close_price">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="daily_change_percent">涨跌幅(%)</label>
+                                <input type="number" step="0.01" class="form-control" id="daily_change_percent" name="daily_change_percent">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="trading_volume">成交额</label>
+                                <input type="number" step="0.01" class="form-control" id="trading_volume" name="trading_volume">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="fund_scale">基金规模</label>
+                                <input type="number" step="0.01" class="form-control" id="fund_scale" name="fund_scale">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="iopv">IOPV</label>
+                                <input type="number" step="0.001" class="form-control" id="iopv" name="iopv">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="premium_discount_percent">折溢价率(%)</label>
+                                <input type="number" step="0.01" class="form-control" id="premium_discount_percent" name="premium_discount_percent">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="ttm_pe">PE-TTM</label>
+                                <input type="number" step="0.001" class="form-control" id="ttm_pe" name="ttm_pe">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="pb_ratio">PB</label>
+                                <input type="number" step="0.001" class="form-control" id="pb_ratio" name="pb_ratio">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="pe_percentile_5y">PE百分位(5年)</label>
+                                <input type="number" step="0.01" class="form-control" id="pe_percentile_5y" name="pe_percentile_5y">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="dividend_yield">股息率(%)</label>
+                                <input type="number" step="0.01" class="form-control" id="dividend_yield" name="dividend_yield">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="avg_volume_20d">20日均成交额</label>
+                                <input type="number" step="0.01" class="form-control" id="avg_volume_20d" name="avg_volume_20d">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="return_1m">近1月收益(%)</label>
+                                <input type="number" step="0.01" class="form-control" id="return_1m" name="return_1m">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="return_3m">近3月收益(%)</label>
+                                <input type="number" step="0.01" class="form-control" id="return_3m" name="return_3m">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="return_1y">近1年收益(%)</label>
+                                <input type="number" step="0.01" class="form-control" id="return_1y" name="return_1y">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="max_drawdown_1y">近1年最大回撤(%)</label>
+                                <input type="number" step="0.01" class="form-control" id="max_drawdown_1y" name="max_drawdown_1y">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var flashMessage = document.getElementById('flashMessage');
+    if (flashMessage) {
+        setTimeout(function() {
+            flashMessage.classList.remove('show');
+            setTimeout(function() {
+                flashMessage.remove();
+            }, 150);
+        }, 3000);
+    }
+});
+</script>
+{% endblock %}

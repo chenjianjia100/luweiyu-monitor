@@ -1,0 +1,88 @@
+{
+  "llm_models": [
+    {
+      "id": 1,
+      "name": "deepseek-v3",
+      "label": "Deepseek-v3",
+      "type": "chat",
+      "request_type": "openai",
+      "api_url": "",
+      "api_key": "sk-0db06bc9076943bf8ff70e7e9f541bef",
+      "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "default": false,
+      "remark": "来自阿里云百炼的大模型"
+    },
+    {
+      "id": 2,
+      "name": "gpt-3.5-turbo",
+      "label": "gpt-3.5-turbo(代理)",
+      "type": "chat", 
+      "request_type": "openai",
+      "api_url": "",
+      "api_key": "sk-A2fmTe9mSCk6ZoleAdkFLNiCqQ5FHRdkRcm5aAqttxnl2iBQ",
+      "base_url": "https://api.chatanywhere.com.cn",
+      "default": true,
+      "remark": "来自chatanywhere的代理模型"
+    },
+    {
+      "id": 3,
+      "name": "qwen3-max",
+      "label": "通义千问3-Max",
+      "type": "chat", 
+      "request_type": "openai",
+      "api_url": "",
+      "api_key": "sk-0db06bc9076943bf8ff70e7e9f541bef",
+      "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "default": false,
+      "remark": "来自阿里云百炼的大模型"
+    },
+    {
+      "id": 4,
+      "name": "Moonshot-Kimi-K2-Instruct",
+      "label": "Kimi-K2",
+      "type": "chat", 
+      "request_type": "openai",
+      "api_url": "",
+      "api_key": "sk-0db06bc9076943bf8ff70e7e9f541bef",
+      "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "default": false,
+      "remark": "来自阿里云百炼的大模型"
+    },
+    {
+      "id": 4,
+      "name": "qwen3-coder-plus",
+      "label": "通义千问3-Coder",
+      "type": "chat", 
+      "request_type": "openai",
+      "api_url": "",
+      "api_key": "sk-0db06bc9076943bf8ff70e7e9f541bef",
+      "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "default": false,
+      "remark": "来自阿里云百炼的大模型"
+    },
+    {
+      "id": 5,
+      "name": "Qwen3-32B",
+      "label": "院内千问",
+      "type": "chat", 
+      "request_type": "openai",
+      "api_url": "",
+      "api_key": "GHvRpquRipWaJ93FEB6t7aKEYNh3SeieKPUd9uILebRBCfcGJQ",
+      "base_url": "http://10.254.137.54:9698/v1",
+      "default": false,
+      "remark": "院内部署的大模型"
+    },
+    {
+      "id": 6,
+      "name": "DeepSeekR1Distill-32B",
+      "label": "院内Deepseek",
+      "type": "chat", 
+      "request_type": "openai",
+      "api_url": "",
+      "api_key": "GHvRpquRipWaJ93FEB6t7aKEYNh3SeieKPUd9uILebRBCfcGJQ",
+      "base_url": "http://10.254.137.54:9700/v1",
+      "default": false,
+      "remark": "院内部署的大模型"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block head %}
+    {#    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/register_login.css') }}">#}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% endblock %}
+
+{% block title %}芦苇鱼助手{% endblock %}
+
+{% block main %}
+    <div class="jumbotron jumbotron-lg jumbotron-fluid mb-0 pb-3 position-relative ">
+        <div class="container p-5 bg-white">
+            <div class="row justify-content-center">
+                <div class="row justify-content-between" style="min-width: 1100px">
+                    <div class="col-md-3">
+                        <h4 class="mb-4 h3">私人助手</h4>
+                        <button type="button" class="btn btn-secondary btn-block" data-toggle="modal"
+                                data-target="#exampleModalCenter">创建
+                        </button>
+                        <div class="border-cyan bg-salmon mt-3" style="min-height: 500px">
+
+                        </div>
+
+                    </div>
+                    <div class="col-md-9 pl-1">
+                        <h3 class="h3 mb-2">流式输出样例:</h3>
+                        <form id="input-form" method="POST">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <select name="llm_model" class="form-control" style="max-width: 200px;">
+                                    {% for llm in llms %}
+                                    <option value="{{ llm.id }}" data-name="{{ llm.name }}" data-base-url="{{ llm.base_url }}" data-api-key="{{ llm.api_key }}"
+                                            {% if llm.default %}selected{% endif %}>
+                                        {{ llm.label }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                <div class="input-group" style="max-width: calc(100% - 220px);">
+                                    <input type="text" name="input_text" maxlength="500" class="form-control" placeholder="请输入消息..." required
+                                        style="border: 1px solid #e0e0e0; border-radius: 0.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.05); transition: all 0.3s ease;"
+                                        onfocus="this.style.borderColor='#4a90e2'; this.style.boxShadow='0 4px 12px rgba(74,144,226,0.15)'"
+                                        onblur="this.style.borderColor='#e0e0e0'; this.style.boxShadow='0 2px 4px rgba(0,0,0,0.05)'">
+                                    <div class="input-group-append">
+                                        <button type="submit" class="btn btn-primary ml-2">发送</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                        <div class="mt-3">
+                            <textarea class="form-control" id="result" readonly 
+                                style="min-height: 500px; background-color: #f8f9fa; border: 1px solid #dee2e6; border-radius: 0.375rem; resize: none; font-family: inherit; line-height: 1.5;"
+                                placeholder="AI回复将显示在这里..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Type 1 -->
+    <div class="modal fade" id="exampleModalCenter" tabindex="-1" role="dialog"
+         aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header border-0">
+                    <p class="card-title">输入助手的名称</p>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="pb-4 pr-4 pl-4 text-center">
+                        <form>
+                            <input type="text" class="form-control" id="name" placeholder="输入名称" required>
+                            <button type="submit" class="btn btn-success btn-block mt-3">确定</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 在 HTML 页面中增加一个脚本块 -->
+    <script>
+        var searchForm = document.getElementById('input-form');
+        searchForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+
+            var formData = new FormData(searchForm);
+            formData.append('input_text', searchForm.elements.input_text.value);
+
+            var selectedOption = searchForm.elements.llm_model.options[searchForm.elements.llm_model.selectedIndex];
+            formData.append('llm_name', selectedOption.dataset.name);
+            formData.append('llm_base_url', selectedOption.dataset.baseUrl);
+            formData.append('llm_api_key', selectedOption.dataset.apiKey);
+
+            try {
+                const response = await fetch('/chat/completion', {
+                    method: 'POST',
+                    body: formData
+                });
+                const reader = response.body.getReader();
+                document.getElementById("result").innerHTML = "";
+                while (true) {
+                    const {done, value} = await reader.read();
+                    if (done) break;
+                    const text = new TextDecoder().decode(value);
+                    document.getElementById("result").innerHTML += text;
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        });
+    </script>
+
+
+{% endblock %}
+

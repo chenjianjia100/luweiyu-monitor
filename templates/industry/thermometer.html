@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block title %}行业温度计{% endblock %}
+
+{% block head %}
+<style>
+    .thermometer-card {
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 12px;
+        padding: 16px 20px;
+        background: #fff;
+    }
+    .industry-name {
+        font-size: 16px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 4px;
+    }
+    .industry-code {
+        font-size: 12px;
+        color: #999;
+    }
+    .temp-display {
+        font-size: 24px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .temp-cold {
+        color: #2196F3;
+    }
+    .temp-cool {
+        color: #4CAF50;
+    }
+    .temp-warm {
+        color: #FF9800;
+    }
+    .temp-hot {
+        color: #F44336;
+    }
+    .temp-arrow {
+        font-size: 14px;
+        margin-left: 2px;
+    }
+    .metric-value {
+        font-size: 15px;
+        font-weight: 500;
+        color: #F44336;
+    }
+    .value-very-low {
+        color: #2196F3;
+        background-color: #E3F2FD;
+        padding: 4px 12px;
+        border-radius: 12px;
+    }
+    .value-low {
+        color: #4CAF50;
+        background-color: #E8F5E9;
+        padding: 4px 12px;
+        border-radius: 12px;
+    }
+    .value-medium {
+        color: #FF9800;
+        background-color: #FFF3E0;
+        padding: 4px 12px;
+        border-radius: 12px;
+    }
+    .value-high {
+        color: #FF5722;
+        background-color: #FFEBEE;
+        padding: 4px 12px;
+        border-radius: 12px;
+    }
+    .value-very-high {
+        color: #F44336;
+        background-color: #FFEBEE;
+        padding: 4px 12px;
+        border-radius: 12px;
+    }
+    .value-border.value-very-low {
+        color: #2196F3;
+        border-color: #2196F3;
+    }
+    .value-border.value-low {
+        color: #4CAF50;
+        border-color: #4CAF50;
+    }
+    .value-border.value-medium {
+        color: #FF9800;
+        border-color: #FF9800;
+    }
+    .value-border.value-high {
+        color: #FF5722;
+        border-color: #FF5722;
+    }
+    .value-border.value-very-high {
+        color: #F44336;
+        border-color: #F44336;
+    }
+    .metric-label {
+        font-size: 12px;
+        color: #999;
+        margin-bottom: 4px;
+        text-align: center;
+    }
+    .filter-bar {
+        background: #fff;
+        padding: 16px 20px;
+        border-radius: 12px;
+        margin-bottom: 16px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .section-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 16px;
+    }
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #999;
+    }
+    .empty-state i {
+        font-size: 48px;
+        margin-bottom: 16px;
+        color: #ddd;
+    }
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="container mt-5 pt-5">
+    <h2 class="section-title">行业温度计</h2>
+
+    <div class="filter-bar">
+        <form method="GET" action="{{ url_for('industry.thermometer') }}" class="form-inline">
+            <div class="form-group mr-3">
+                <label for="filter_date" class="mr-2">数据日期：</label>
+                <input type="date" class="form-control" id="filter_date" name="date" value="{{ filter_date }}">
+            </div>
+            <div class="form-group mr-3">
+                <label for="filter_name" class="mr-2">行业名称/编号：</label>
+                <input type="text" class="form-control" id="filter_name" name="name" value="{{ filter_name or '' }}" placeholder="输入行业名称或编号">
+            </div>
+            <button type="submit" class="btn btn-primary mr-2">查询</button>            
+            <a href="{{ url_for('industry.thermometer', latest=1) }}" class="btn btn-success  mr-2">最近数据</a>
+            <button type="button" class="btn btn-secondary" onclick="resetFilter()">重置</button>
+        </form>
+    </div>
+    <script>
+        function resetFilter() {
+            window.location.href = "{{ url_for('industry.thermometer', latest=1) }}";
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.find-etf-btn').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    var industryCode = this.dataset.industryCode;
+                    var industryName = this.dataset.industryName;
+                    var btn = this;
+                    
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 查找中...';
+                    
+                    fetch('/industry/find_etf/' + industryCode)
+                        .then(function(response) {
+                            return response.json();
+                        })
+                        .then(function(data) {
+                            if (data.success) {
+                                window.location.href = '/etf/detail/' + data.etf_id;
+                            } else {
+                                alert('未找到跟踪「' + industryName + '」相关指数的ETF');
+                            }
+                        })
+                        .catch(function(error) {
+                            console.error('查找ETF失败:', error);
+                            alert('查找ETF失败，请稍后重试');
+                        })
+                        .finally(function() {
+                            btn.disabled = false;
+                            btn.innerHTML = '<i class="fas fa-chart-line"></i> 查看ETF';
+                        });
+                });
+            });
+        });
+    </script>
+
+    {% if industries %}
+        {% for item in industries %}
+        <div class="thermometer-card">
+            <div class="row align-items-center">
+                <div class="col-2" style="min-width: 180px;">
+                    <div class="industry-name">{{ item.industry_name }}</div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <div class="industry-code">{{ item.industry_code }}</div>
+                        {% if item.value_level and item.value_level != '-' %}
+                        <span class="value-border {{ item.value_level_class }}" style="font-size:12px;padding:2px 6px;border:1px solid;">{{ item.value_level }}</span>
+                        {% else %}
+                        <span style="font-size:12px;padding:2px 6px;border:1px solid #ccc;color:#999;">暂无估值</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-2 d-flex flex-column align-items-center justify-content-center">
+                    <div class="temp-display {{ item.temp_class }}">
+                        {{ item.temperature }}{% if item.temperature != '--' %}°{% endif %}
+                        {% if item.temp_trend == 'up' and item.temperature != '--' %}
+                        <span class="temp-arrow">↑</span>
+                        {% elif item.temp_trend == 'down' and item.temperature != '--' %}
+                        <span class="temp-arrow">↓</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-2 text-center">
+                    <div class="metric-label">滚动PE</div>
+                    <div class="metric-value">{{ item.ttm_pe }}</div>
+                    <div style="font-size:12px;color:#999;">{{ item.ttm_pe_percentile }}%</div>
+                </div>
+                <div class="col-2 text-center">
+                    <div class="metric-label">PB</div>
+                    <div class="metric-value">{{ item.pb }}</div>
+                    <div style="font-size:12px;color:#999;">{{ item.pb_ratio_percentile }}%</div>
+                </div>
+                <div class="col-2 text-center">
+                    <button type="button" class="btn btn-primary btn-sm find-etf-btn" 
+                            data-industry-code="{{ item.industry_code }}"
+                            data-industry-name="{{ item.industry_name }}">
+                        <i class="fas fa-chart-line"></i> 查看ETF
+                    </button>
+                </div>                
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <i class="fas fa-industry"></i>
+            <p>暂无行业数据</p>
+            <p class="small">请先添加行业信息</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
